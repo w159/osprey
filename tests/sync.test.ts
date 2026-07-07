@@ -35,6 +35,18 @@ function makeWorkspace(): { ws: Workspace; reg: Registry; home: string } {
     path.join(root, "assets", "mcp", "mcp.json"),
     JSON.stringify({ mcpServers: { serena: { command: "uvx", args: ["serena"] } } }),
   );
+  // full-surface sources exercised by defaultLinks / fileFanout
+  fs.mkdirSync(path.join(root, "assets", "rules"), { recursive: true });
+  fs.writeFileSync(path.join(root, "assets", "rules", "security.md"), "# rule\n");
+  fs.mkdirSync(path.join(root, "assets", "hooks"), { recursive: true });
+  fs.writeFileSync(path.join(root, "assets", "hooks", "on-start.sh"), "#!/bin/sh\n");
+  fs.writeFileSync(path.join(root, "assets", "AGENTS.md"), "# shared guidance\n");
+  fs.writeFileSync(path.join(root, "assets", "CLAUDE.md"), "# claude guidance\n");
+  fs.mkdirSync(path.join(root, "assets", "instructions"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, "assets", "instructions", "a11y.instructions.md"),
+    "---\napplyTo: '**'\n---\nbe accessible\n",
+  );
   const ws: Workspace = {
     root,
     config: {
@@ -169,6 +181,96 @@ describe("syncTarget end-to-end (claude, sandbox home)", () => {
     // doctor clean afterwards
     const problems = runDoctor(ws, reg, home);
     expect(problems.filter((p) => p.severity === "error")).toHaveLength(0);
+  });
+
+  it("claude gets the full surface: rules, hooks, AGENTS.md, CLAUDE.md via defaultLinks", () => {
+    const { ws, reg, home } = makeWorkspace();
+    syncTarget(ws, reg, "claude", { apply: true, homeOverride: home });
+    for (const [homeName, source] of [
+      ["rules", "rules"],
+      ["hooks", "hooks"],
+      ["AGENTS.md", "AGENTS.md"],
+      ["CLAUDE.md", "CLAUDE.md"],
+    ]) {
+      const link = path.join(home, ".claude", homeName);
+      expect(fs.lstatSync(link).isSymbolicLink(), homeName).toBe(true);
+      expect(fs.realpathSync(link)).toBe(fs.realpathSync(path.join(ws.root, "assets", source)));
+    }
+    // sources absent from this workspace (plugins/, workflows/, ...) are skipped silently
+    expect(fs.existsSync(path.join(home, ".claude", "plugins"))).toBe(false);
+  });
+
+  it("an osprey.json extraLink overrides the built-in default for the same home path", () => {
+    const { ws, reg, home } = makeWorkspace();
+    fs.mkdirSync(path.join(ws.root, "custom-rules"));
+    fs.writeFileSync(path.join(ws.root, "custom-rules", "mine.md"), "# mine\n");
+    ws.config.targets.claude!.extraLinks = [{ home: "rules", source: "custom-rules" }];
+    syncTarget(ws, reg, "claude", { apply: true, homeOverride: home });
+    expect(fs.realpathSync(path.join(home, ".claude", "rules"))).toBe(
+      fs.realpathSync(path.join(ws.root, "custom-rules")),
+    );
+  });
+
+  it("codex gets prompts (commands), AGENTS.md, and skills", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { codex: { enabled: true, mode: "symlink" } };
+    syncTarget(ws, reg, "codex", { apply: true, homeOverride: home });
+    expect(fs.realpathSync(path.join(home, ".codex", "prompts"))).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "commands")),
+    );
+    expect(fs.realpathSync(path.join(home, ".codex", "AGENTS.md"))).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "AGENTS.md")),
+    );
+    expect(fs.lstatSync(path.join(home, ".codex", "skills", "my-skill")).isSymbolicLink()).toBe(true);
+  });
+
+  it("copilot gets copilot-instructions.md pointed at the shared AGENTS.md", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { copilot: { enabled: true, mode: "symlink" } };
+    syncTarget(ws, reg, "copilot", { apply: true, homeOverride: home });
+    expect(fs.realpathSync(path.join(home, ".copilot", "copilot-instructions.md"))).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "AGENTS.md")),
+    );
+    expect(fs.lstatSync(path.join(home, ".copilot", "skills", "my-skill")).isSymbolicLink()).toBe(true);
+  });
+
+  it("opencode gets agents, skills, commands, and AGENTS.md", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { opencode: { enabled: true, mode: "symlink" } };
+    syncTarget(ws, reg, "opencode", { apply: true, homeOverride: home });
+    const oc = path.join(home, ".config", "opencode");
+    expect(fs.lstatSync(path.join(oc, "agents", "reviewer.md")).isSymbolicLink()).toBe(true);
+    expect(fs.lstatSync(path.join(oc, "skills", "my-skill")).isSymbolicLink()).toBe(true);
+    expect(fs.realpathSync(path.join(oc, "commands"))).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "commands")),
+    );
+    expect(fs.realpathSync(path.join(oc, "AGENTS.md"))).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "AGENTS.md")),
+    );
+  });
+
+  it("vscode fans instruction files into User/prompts without touching user files", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { vscode: { enabled: true, mode: "symlink" } };
+    const user =
+      process.platform === "darwin"
+        ? path.join(home, "Library", "Application Support", "Code", "User")
+        : path.join(home, ".config", "Code", "User");
+    const promptsDir = path.join(user, "prompts");
+    fs.mkdirSync(promptsDir, { recursive: true });
+    fs.writeFileSync(path.join(promptsDir, "my-own.prompt.md"), "user authored\n");
+    syncTarget(ws, reg, "vscode", { apply: true, homeOverride: home });
+    const link = path.join(promptsDir, "a11y.instructions.md");
+    expect(fs.lstatSync(link).isSymbolicLink()).toBe(true);
+    expect(fs.realpathSync(link)).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "instructions", "a11y.instructions.md")),
+    );
+    // the user's own prompt file survives untouched
+    expect(fs.readFileSync(path.join(promptsDir, "my-own.prompt.md"), "utf-8")).toBe("user authored\n");
+    // fanout prunes its own stale links on the next sync
+    fs.rmSync(path.join(ws.root, "assets", "instructions", "a11y.instructions.md"));
+    syncTarget(ws, reg, "vscode", { apply: true, homeOverride: home });
+    expect(fs.existsSync(link)).toBe(false);
   });
 
   it("codex gets rendered TOML agents, prunes when deactivated", () => {

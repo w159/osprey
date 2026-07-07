@@ -98,13 +98,22 @@ export async function initCommand(cwd: string): Promise<void> {
   });
   if (p.isCancel(mode)) return cancel();
 
-  // 3. write config
+  // 3. write config — re-running init must never wipe per-target customization
+  // (extraLinks etc.); unpicked targets are kept but disabled.
+  const prior = hasConfig ? loadWorkspace(root).config : null;
   const config: OspreyConfig = {
     ...DEFAULT_CONFIG,
-    ...(hasConfig ? loadWorkspace(root).config : {}),
+    ...(prior ?? {}),
     targets: {},
   };
-  for (const id of picked as TargetId[]) config.targets[id] = { enabled: true, mode: mode as "symlink" | "copy" };
+  for (const [id, cfg] of Object.entries(prior?.targets ?? {}))
+    config.targets[id as TargetId] = { ...cfg, enabled: false };
+  for (const id of picked as TargetId[])
+    config.targets[id] = {
+      ...(prior?.targets?.[id] ?? {}),
+      enabled: true,
+      mode: mode as "symlink" | "copy",
+    };
   const ws: Workspace = { root, config };
   saveConfig(ws);
   p.log.success(`Wrote ${CONFIG_FILE} (${(picked as string[]).join(", ")})`);
