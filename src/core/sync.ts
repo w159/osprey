@@ -1,19 +1,24 @@
 // The sync orchestrator: project the registry-active asset set into each
 // enabled agent home.
 //
-//   skills   -> selective symlink of the skill dir (SKILL.md is the shared standard)
-//   commands -> wholesale dir symlink (claude/pi)
-//   agents   -> claude-md targets get selective symlinks of the source .md;
-//               copilot/codex get RENDERED native files (.agent.md / .toml),
-//               tracked in .osprey/state.json so stale renders can be pruned
-//   mcp      -> canonical mcp.json rendered + merged add-only into live configs
+//   skills    -> selective symlink of the skill dir (SKILL.md is the shared standard)
+//   commands  -> wholesale dir symlink (claude/pi) or defaultLinks (codex prompts/,
+//                opencode commands/)
+//   agents    -> claude-md targets get selective symlinks of the source .md;
+//                copilot/codex get RENDERED native files (.agent.md / .toml),
+//                tracked in .osprey/state.json so stale renders can be pruned
+//   surfaces  -> per-target defaultLinks project rules/, hooks/, plugins/,
+//                workflows/, AGENTS.md etc. wholesale; osprey.json extraLinks
+//                override; fileFanout links single files into shared folders
+//                (VS Code User/prompts/*.instructions.md)
+//   mcp       -> canonical mcp.json rendered + merged add-only into live configs
 
 import fs from "node:fs";
 import path from "node:path";
 import type { Registry, SyncPlan, TargetId, Problem, PlanAction } from "../types.js";
 import type { Workspace } from "./workspace.js";
 import { entrySource } from "./workspace.js";
-import { getTarget, type TargetDescriptor } from "./targets.js";
+import { getTarget } from "./targets.js";
 import { syncSelective, syncWholesale } from "./links.js";
 import { agentFileName, renderAgentFile } from "./render.js";
 import { loadCanonicalMcp, syncMcpToTarget } from "./mcp.js";
@@ -122,23 +127,61 @@ export function syncTarget(ws: Workspace, reg: Registry, targetId: TargetId, opt
     actions.push(...res.actions);
   }
 
-  // --- user-configured extra wholesale links (plugins/, hooks/, CLAUDE.md, …) ---
+  // --- wholesale surface links: built-in defaults + user extraLinks ---
+  // Defaults come from the target descriptor (rules/, hooks/, plugins/,
+  // AGENTS.md, ...) so a bare osprey.json still projects the full surface.
+  // A user extraLink with the same home path overrides its default. Missing
+  // default sources are skipped silently (not every workspace carries every
+  // surface); missing user-configured sources warn.
+  const links = new Map<string, { source: string; userConfigured: boolean }>();
+  for (const link of target.defaultLinks) {
+    links.set(link.home, {
+      source: path.join(ws.root, ws.config.assetsDir, link.source),
+      userConfigured: false,
+    });
+  }
   for (const link of cfg?.extraLinks ?? []) {
-    const source = path.join(ws.root, link.source);
-    if (!fs.existsSync(source)) {
-      problems.push({
-        severity: "warning",
-        code: "missing_extra_link_source",
-        path: source,
-        detail: `extraLinks source for ${targetId}:${link.home} does not exist; skipped`,
-      });
+    links.set(link.home, { source: path.join(ws.root, link.source), userConfigured: true });
+  }
+  for (const [home, link] of links) {
+    if (!fs.existsSync(link.source)) {
+      if (link.userConfigured) {
+        problems.push({
+          severity: "warning",
+          code: "missing_extra_link_source",
+          path: link.source,
+          detail: `extraLinks source for ${targetId}:${home} does not exist; skipped`,
+        });
+      }
       continue;
     }
-    const res = syncWholesale(path.join(target.home, link.home), source, {
+    const res = syncWholesale(path.join(target.home, home), link.source, {
       apply: opts.apply,
       mode,
     });
     actions.push(...res.actions);
+  }
+
+  // --- per-file fanout (e.g. VS Code User/prompts/*.instructions.md) ---
+  // One link per matching source file into a folder the agent shares with
+  // user-authored files; the selective engine prunes only osprey's own links.
+  for (const fan of target.fileFanout) {
+    const srcDir = path.join(ws.root, ws.config.assetsDir, fan.sourceDir);
+    if (!fs.existsSync(srcDir)) continue;
+    const entries = fs
+      .readdirSync(srcDir)
+      .filter((name) => name.endsWith(fan.suffix))
+      .sort()
+      .map((name) => ({
+        entry: { id: name, source: `${fan.sourceDir}/${name}` },
+        source: path.join(srcDir, name),
+      }));
+    if (!entries.length) continue;
+    const plan = syncSelective(ws.root, path.join(target.home, fan.homeDir), entries, {
+      apply: opts.apply,
+      mode,
+    });
+    actions.push(...plan.actions);
   }
 
   // --- mcp ---

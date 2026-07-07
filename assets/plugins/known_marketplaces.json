@@ -22,7 +22,7 @@
       "repo": "mksglu/claude-context-mode"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/context-mode",
-    "lastUpdated": "2026-07-07T09:34:09.906Z",
+    "lastUpdated": "2026-07-07T09:38:07.766Z",
     "autoUpdate": true
   },
   "impeccable": {
@@ -40,7 +40,7 @@
       "repo": "thedotmack/claude-mem"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/thedotmack",
-    "lastUpdated": "2026-07-07T09:29:29.369Z",
+    "lastUpdated": "2026-07-07T09:36:56.962Z",
     "autoUpdate": true
   },
   "ui-ux-pro-max-skill": {
@@ -49,7 +49,7 @@
       "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/ui-ux-pro-max-skill",
-    "lastUpdated": "2026-07-07T09:29:30.265Z",
+    "lastUpdated": "2026-07-07T09:42:46.935Z",
     "autoUpdate": true
   },
   "understand-anything": {
@@ -58,7 +58,7 @@
       "repo": "Lum1104/Understand-Anything"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/understand-anything",
-    "lastUpdated": "2026-07-07T09:29:10.817Z",
+    "lastUpdated": "2026-07-07T09:36:58.020Z",
     "autoUpdate": true
   },
   "tech-tools": {
@@ -76,7 +76,7 @@
       "repo": "supermemoryai/claude-supermemory"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/supermemory-plugins",
-    "lastUpdated": "2026-07-06T18:23:29.861Z",
+    "lastUpdated": "2026-07-07T09:42:45.812Z",
     "autoUpdate": true
   },
   "compound-engineering-plugin": {
@@ -85,7 +85,7 @@
       "repo": "w159/compound-engineering-plugin"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/compound-engineering-plugin",
-    "lastUpdated": "2026-07-07T09:34:08.904Z",
+    "lastUpdated": "2026-07-07T09:38:06.670Z",
     "autoUpdate": true
   }
 }

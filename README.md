@@ -103,10 +103,15 @@ osprey records the git commit + dirty state at every `sync --apply`
 repo: new commits or uncommitted asset changes ⇒ "out of sync — run
 `osprey sync --apply`". Not a git repo ⇒ tracking disabled (init offers to fix).
 
-## Extra surfaces (`extraLinks`)
+## Full-surface defaults + `extraLinks` overrides
 
-Beyond the built-in classes, any target can wholesale-link additional dirs or
-files it loads — plugins, hooks, rules, memory files:
+Every target ships with built-in surface links (see the matrix below): whenever
+the matching `assets/` source exists, `osprey sync` projects it into the agent
+home — rules, hooks, plugins, workflows, global instructions, the lot. No
+configuration needed; missing sources are skipped silently.
+
+To override a default (or add a surface osprey doesn't know about), give the
+target an `extraLinks` entry — same `home` path wins over the built-in:
 
 ```jsonc
 // osprey.json
@@ -115,13 +120,14 @@ files it loads — plugins, hooks, rules, memory files:
     "enabled": true,
     "mode": "symlink",
     "extraLinks": [
-      { "home": "plugins",   "source": "assets/plugins" },
-      { "home": "hooks",     "source": "assets/hooks" },
-      { "home": "CLAUDE.md", "source": "assets/CLAUDE.md" }
+      { "home": "rules", "source": "my-other-rules" }   // beats the default assets/rules
     ]
   }
 }
 ```
+
+Re-running `osprey init` preserves `extraLinks`; unpicked targets are kept but
+disabled.
 
 > **Secrets:** `osprey import` copies MCP env values verbatim into
 > `assets/mcp/mcp.json`, which is git-tracked. Before pushing anywhere, replace
@@ -144,14 +150,14 @@ assets/
 
 ### Per-target support matrix
 
-| | skills | subagents | commands | mcp |
-|---|---|---|---|---|
-| **claude** | symlink | symlink (`.md`) | symlink | merge `~/.claude/mcp/mcp.json` |
-| **codex** | symlink | render `.toml` | — | merge `~/.codex/config.toml` |
-| **copilot** | symlink | render `.agent.md` | — | merge `~/.copilot/mcp-config.json` |
-| **opencode** | — | symlink (`.md`) | — | merge `opencode.jsonc` |
-| **pi** | symlink | symlink (`.md`) | symlink | merge `~/.pi/agent/mcp.json` |
-| **vscode** | — | — | — | merge user `mcp.json` |
+| | skills | subagents | commands | rules / instructions | other surfaces | mcp |
+|---|---|---|---|---|---|---|
+| **claude** | symlink | symlink (`.md`) | symlink `commands/` | `rules/`, `AGENTS.md`, `CLAUDE.md` | `hooks/`, `plugins/`, `workflows/`, `scripts/`, `extensions/`, `plans/`, `context-mode/` | merge `~/.claude/mcp/mcp.json` |
+| **codex** | symlink | render `.toml` | symlink `prompts/` | `AGENTS.md` | — | merge `~/.codex/config.toml` |
+| **copilot** | symlink | render `.agent.md` | — (no user command dir) | `copilot-instructions.md` → `AGENTS.md` | — | merge `~/.copilot/mcp-config.json` |
+| **opencode** | symlink | symlink (`.md`) | symlink `commands/` | `AGENTS.md` | — | merge `opencode.jsonc` |
+| **pi** | symlink | symlink (`.md`) | symlink `commands/` | `AGENTS.md` | — | merge `~/.pi/agent/mcp.json` |
+| **vscode** | — | — | — | per-file links: `instructions/*.instructions.md` → `User/prompts/` | — | merge user `mcp.json` |
 
 MCP quirks are handled per target: env-var secret syntax (`${VAR}` vs
 `{env:VAR}` vs raw name), argv merging for OpenCode, remote-server dropping for

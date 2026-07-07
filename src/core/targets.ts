@@ -24,6 +24,21 @@ export interface TargetDescriptor {
     /** dirs that receive a wholesale directory symlink */
     wholesale: Array<"commands">;
   };
+  /**
+   * Built-in wholesale surface links: home-relative path -> assets-relative
+   * source (dir or file). Applied whenever the source exists in the workspace;
+   * an osprey.json extraLinks entry with the same home path overrides. This is
+   * where each agent's full surface lives (rules, hooks, plugins, workflows,
+   * global instructions, ...) so a bare osprey.json still gets full coverage.
+   */
+  defaultLinks: Array<{ home: string; source: string }>;
+  /**
+   * Per-file fanout: every assets/<sourceDir>/*<suffix> file gets its own
+   * link in home/<homeDir>. Used where an agent loads mixed file types from
+   * one folder that also holds user-authored files (e.g. VS Code User/prompts),
+   * so a wholesale dir symlink would clobber the user's own content.
+   */
+  fileFanout: Array<{ homeDir: string; sourceDir: string; suffix: string }>;
   /** Agent renderer: how subagent definitions must be shaped for this target. */
   agentFormat: "claude-md" | "copilot-agent-md" | "codex-toml" | null;
   mcp: {
@@ -44,6 +59,21 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       home: path.join(h, ".claude"),
       bin: "claude",
       classes: { selective: ["agents", "skills"], wholesale: ["commands"] },
+      // ~/.claude loads every one of these surfaces; sources verified against
+      // the live install (each was a hand-authored extraLink before v0.2).
+      defaultLinks: [
+        { home: "hooks", source: "hooks" },
+        { home: "rules", source: "rules" },
+        { home: "scripts", source: "scripts" },
+        { home: "workflows", source: "workflows" },
+        { home: "extensions", source: "extensions" },
+        { home: "plans", source: "plans" },
+        { home: "plugins", source: "plugins" },
+        { home: "context-mode", source: "context-mode" },
+        { home: "AGENTS.md", source: "AGENTS.md" },
+        { home: "CLAUDE.md", source: "CLAUDE.md" },
+      ],
+      fileFanout: [],
       agentFormat: "claude-md",
       mcp: {
         file: path.join(h, ".claude", "mcp", "mcp.json"),
@@ -57,6 +87,13 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       home: path.join(h, ".codex"),
       bin: "codex",
       classes: { selective: ["skills"], wholesale: [] },
+      // Codex loads custom prompts from ~/.codex/prompts/*.md and global
+      // guidance from ~/.codex/AGENTS.md.
+      defaultLinks: [
+        { home: "prompts", source: "commands" },
+        { home: "AGENTS.md", source: "AGENTS.md" },
+      ],
+      fileFanout: [],
       agentFormat: "codex-toml",
       mcp: {
         file: path.join(h, ".codex", "config.toml"),
@@ -70,6 +107,10 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       home: path.join(h, ".copilot"),
       bin: "copilot",
       classes: { selective: ["skills"], wholesale: [] },
+      // Copilot CLI has no user command dir; its single global-instructions
+      // file is ~/.copilot/copilot-instructions.md.
+      defaultLinks: [{ home: "copilot-instructions.md", source: "AGENTS.md" }],
+      fileFanout: [],
       agentFormat: "copilot-agent-md",
       mcp: {
         file: path.join(h, ".copilot", "mcp-config.json"),
@@ -82,7 +123,14 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       label: "OpenCode",
       home: path.join(h, ".config", "opencode"),
       bin: "opencode",
-      classes: { selective: ["agents"], wholesale: [] },
+      // OpenCode loads agents/, skills/ (SKILL.md format), commands/, and
+      // ~/.config/opencode/AGENTS.md (all plural dir names per its docs).
+      classes: { selective: ["agents", "skills"], wholesale: [] },
+      defaultLinks: [
+        { home: "commands", source: "commands" },
+        { home: "AGENTS.md", source: "AGENTS.md" },
+      ],
+      fileFanout: [],
       agentFormat: "claude-md",
       mcp: {
         file: path.join(h, ".config", "opencode", "opencode.jsonc"),
@@ -96,6 +144,8 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       home: path.join(h, ".pi", "agent"),
       bin: "pi",
       classes: { selective: ["agents", "skills"], wholesale: ["commands"] },
+      defaultLinks: [{ home: "AGENTS.md", source: "AGENTS.md" }],
+      fileFanout: [],
       agentFormat: "claude-md",
       mcp: {
         file: path.join(h, ".pi", "agent", "mcp.json"),
@@ -118,6 +168,11 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
             : path.join(h, ".config", "Code", "User"),
       bin: "code",
       classes: { selective: [], wholesale: [] },
+      defaultLinks: [],
+      // VS Code loads *.instructions.md (and *.prompt.md / *.chatmode.md) from
+      // the single User/prompts folder, which also holds user-authored files —
+      // fan out per-file links so the user's own prompts are never clobbered.
+      fileFanout: [{ homeDir: "prompts", sourceDir: "instructions", suffix: ".instructions.md" }],
       agentFormat: null,
       mcp: {
         file: "",

@@ -232,3 +232,5 @@ assets/**/.env.*
 #   4. git diff --cached                          # review staged content
 # If ANY secret-like file appears in steps 1, 3, or 4 - STOP and investigate.
 # ---------------------------------------------------------------------------
+.osprey/
+node_modules/
