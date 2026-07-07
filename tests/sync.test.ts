@@ -211,34 +211,57 @@ describe("syncTarget end-to-end (claude, sandbox home)", () => {
     );
   });
 
-  it("codex gets prompts (commands), AGENTS.md, and skills", () => {
+  it("codex gets prompts (commands), hooks, AGENTS.md, and skills", () => {
     const { ws, reg, home } = makeWorkspace();
     ws.config.targets = { codex: { enabled: true, mode: "symlink" } };
     syncTarget(ws, reg, "codex", { apply: true, homeOverride: home });
     expect(fs.realpathSync(path.join(home, ".codex", "prompts"))).toBe(
       fs.realpathSync(path.join(ws.root, "assets", "commands")),
     );
+    expect(fs.realpathSync(path.join(home, ".codex", "hooks"))).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "hooks")),
+    );
     expect(fs.realpathSync(path.join(home, ".codex", "AGENTS.md"))).toBe(
       fs.realpathSync(path.join(ws.root, "assets", "AGENTS.md")),
     );
     expect(fs.lstatSync(path.join(home, ".codex", "skills", "my-skill")).isSymbolicLink()).toBe(true);
+    // markdown rules are never linked into ~/.codex/rules (Starlark execpolicy)
+    expect(fs.existsSync(path.join(home, ".codex", "rules"))).toBe(false);
   });
 
-  it("copilot gets copilot-instructions.md pointed at the shared AGENTS.md", () => {
+  it("copilot gets copilot-instructions.md, the instructions dir, and per-file json hooks", () => {
     const { ws, reg, home } = makeWorkspace();
     ws.config.targets = { copilot: { enabled: true, mode: "symlink" } };
+    // hooks fanout only links *.json; the user's own hook file must survive
+    fs.writeFileSync(path.join(ws.root, "assets", "hooks", "notify.json"), "{\"version\":1}\n");
+    const hooksDir = path.join(home, ".copilot", "hooks");
+    fs.mkdirSync(hooksDir, { recursive: true });
+    fs.writeFileSync(path.join(hooksDir, "user-own.json"), "{\"version\":1}\n");
     syncTarget(ws, reg, "copilot", { apply: true, homeOverride: home });
     expect(fs.realpathSync(path.join(home, ".copilot", "copilot-instructions.md"))).toBe(
       fs.realpathSync(path.join(ws.root, "assets", "AGENTS.md")),
     );
+    expect(fs.realpathSync(path.join(home, ".copilot", "instructions"))).toBe(
+      fs.realpathSync(path.join(ws.root, "assets", "instructions")),
+    );
     expect(fs.lstatSync(path.join(home, ".copilot", "skills", "my-skill")).isSymbolicLink()).toBe(true);
+    expect(fs.lstatSync(path.join(hooksDir, "notify.json")).isSymbolicLink()).toBe(true);
+    // shell scripts are not copilot hook configs and are not fanned out
+    expect(fs.existsSync(path.join(hooksDir, "on-start.sh"))).toBe(false);
+    expect(fs.readFileSync(path.join(hooksDir, "user-own.json"), "utf-8")).toBe("{\"version\":1}\n");
   });
 
-  it("opencode gets agents, skills, commands, and AGENTS.md", () => {
+  it("opencode gets agents, skills, commands, AGENTS.md, and rules via the instructions array", () => {
     const { ws, reg, home } = makeWorkspace();
     ws.config.targets = { opencode: { enabled: true, mode: "symlink" } };
-    syncTarget(ws, reg, "opencode", { apply: true, homeOverride: home });
     const oc = path.join(home, ".config", "opencode");
+    // pre-existing user config: entries and unrelated keys must be preserved
+    fs.mkdirSync(oc, { recursive: true });
+    fs.writeFileSync(
+      path.join(oc, "opencode.jsonc"),
+      JSON.stringify({ theme: "dark", instructions: ["~/my-notes.md"] }, null, 2),
+    );
+    syncTarget(ws, reg, "opencode", { apply: true, homeOverride: home });
     expect(fs.lstatSync(path.join(oc, "agents", "reviewer.md")).isSymbolicLink()).toBe(true);
     expect(fs.lstatSync(path.join(oc, "skills", "my-skill")).isSymbolicLink()).toBe(true);
     expect(fs.realpathSync(path.join(oc, "commands"))).toBe(
@@ -247,6 +270,15 @@ describe("syncTarget end-to-end (claude, sandbox home)", () => {
     expect(fs.realpathSync(path.join(oc, "AGENTS.md"))).toBe(
       fs.realpathSync(path.join(ws.root, "assets", "AGENTS.md")),
     );
+    const cfg = JSON.parse(fs.readFileSync(path.join(oc, "opencode.jsonc"), "utf-8"));
+    expect(cfg.theme).toBe("dark");
+    expect(cfg.instructions).toContain("~/my-notes.md");
+    expect(cfg.instructions).toContain(path.join(ws.root, "assets", "rules", "*.md"));
+    // Claude-style plugins are incompatible with opencode's JS plugin system
+    expect(fs.existsSync(path.join(oc, "plugins"))).toBe(false);
+    // idempotent: a second sync adds nothing
+    const plan2 = syncTarget(ws, reg, "opencode", { apply: true, homeOverride: home });
+    expect(plan2.actions.filter((a) => a.kind === "merge-config")).toHaveLength(0);
   });
 
   it("vscode fans instruction files into User/prompts without touching user files", () => {

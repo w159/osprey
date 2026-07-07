@@ -316,7 +316,7 @@ export function ensureRealParent(live: string): string | null {
   return backup;
 }
 
-function writeWithBackup(live: string, content: string): string | null {
+export function writeWithBackup(live: string, content: string): string | null {
   ensureRealParent(live);
   let backup: string | null = null;
   fs.mkdirSync(path.dirname(live), { recursive: true });

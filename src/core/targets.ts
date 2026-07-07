@@ -39,6 +39,13 @@ export interface TargetDescriptor {
    * so a wholesale dir symlink would clobber the user's own content.
    */
   fileFanout: Array<{ homeDir: string; sourceDir: string; suffix: string }>;
+  /**
+   * Instruction files registered through the agent's config file rather than
+   * a directory the agent scans (e.g. OpenCode's "instructions" array).
+   * `sources` are assets-relative paths/globs; sync ensures each resolved
+   * absolute path is present in the array (add-only, user entries preserved).
+   */
+  instructionsConfig?: { file: string; key: string; sources: string[] };
   /** Agent renderer: how subagent definitions must be shaped for this target. */
   agentFormat: "claude-md" | "copilot-agent-md" | "codex-toml" | null;
   mcp: {
@@ -87,10 +94,17 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       home: path.join(h, ".codex"),
       bin: "codex",
       classes: { selective: ["skills"], wholesale: [] },
-      // Codex loads custom prompts from ~/.codex/prompts/*.md and global
-      // guidance from ~/.codex/AGENTS.md.
+      // Codex loads custom prompts from ~/.codex/prompts/*.md (flat files
+      // only, no subdirectories) and global guidance from ~/.codex/AGENTS.md.
+      // hooks/ is the conventional scripts dir referenced by the user's
+      // ~/.codex/hooks.json (hooks are on by default; the json file itself
+      // stays user-authored). ~/.codex/rules/*.rules is Starlark execpolicy
+      // (command permissions), NOT markdown — never link assets/rules there.
+      // Plugins are managed by `codex plugin` (marketplace snapshots wired in
+      // config.toml); their on-disk cache is not a documented symlink surface.
       defaultLinks: [
         { home: "prompts", source: "commands" },
+        { home: "hooks", source: "hooks" },
         { home: "AGENTS.md", source: "AGENTS.md" },
       ],
       fileFanout: [],
@@ -107,10 +121,18 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       home: path.join(h, ".copilot"),
       bin: "copilot",
       classes: { selective: ["skills"], wholesale: [] },
-      // Copilot CLI has no user command dir; its single global-instructions
-      // file is ~/.copilot/copilot-instructions.md.
-      defaultLinks: [{ home: "copilot-instructions.md", source: "AGENTS.md" }],
-      fileFanout: [],
+      // Copilot CLI has no user command dir; its global-instructions file is
+      // ~/.copilot/copilot-instructions.md and per-topic instruction files
+      // load from ~/.copilot/instructions/*.instructions.md. User-level hooks
+      // are *.json files in ~/.copilot/hooks/ — fan out per file so the
+      // user's own hook configs in that dir are never clobbered. Plugins are
+      // managed by `copilot plugin install` into ~/.copilot/installed-plugins
+      // with state in config.json; not a symlink surface.
+      defaultLinks: [
+        { home: "copilot-instructions.md", source: "AGENTS.md" },
+        { home: "instructions", source: "instructions" },
+      ],
+      fileFanout: [{ homeDir: "hooks", sourceDir: "hooks", suffix: ".json" }],
       agentFormat: "copilot-agent-md",
       mcp: {
         file: path.join(h, ".copilot", "mcp-config.json"),
@@ -123,14 +145,24 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       label: "OpenCode",
       home: path.join(h, ".config", "opencode"),
       bin: "opencode",
-      // OpenCode loads agents/, skills/ (SKILL.md format), commands/, and
+      // OpenCode loads agents/, skills/ (SKILL.md format, Claude-compatible;
+      // it also auto-discovers ~/.claude/skills), commands/, and
       // ~/.config/opencode/AGENTS.md (all plural dir names per its docs).
+      // Markdown rules have no scanned dir — they register through the
+      // "instructions" array in opencode.json(c). OpenCode plugins are JS/TS
+      // modules in plugins/ (Bun-loaded); Claude-style marketplace plugins
+      // are NOT compatible, so assets/plugins is never linked here.
       classes: { selective: ["agents", "skills"], wholesale: [] },
       defaultLinks: [
         { home: "commands", source: "commands" },
         { home: "AGENTS.md", source: "AGENTS.md" },
       ],
       fileFanout: [],
+      instructionsConfig: {
+        file: path.join(h, ".config", "opencode", "opencode.jsonc"),
+        key: "instructions",
+        sources: ["rules/*.md"],
+      },
       agentFormat: "claude-md",
       mcp: {
         file: path.join(h, ".config", "opencode", "opencode.jsonc"),
@@ -172,6 +204,8 @@ export function targetTable(homeOverride?: string): TargetDescriptor[] {
       // VS Code loads *.instructions.md (and *.prompt.md / *.chatmode.md) from
       // the single User/prompts folder, which also holds user-authored files —
       // fan out per-file links so the user's own prompts are never clobbered.
+      // Plugins install through the Extensions view (@agentPlugins) / "Chat:
+      // Plugins" command; VS Code manages them itself — nothing to link.
       fileFanout: [{ homeDir: "prompts", sourceDir: "instructions", suffix: ".instructions.md" }],
       agentFormat: null,
       mcp: {

@@ -21,7 +21,8 @@ import { entrySource } from "./workspace.js";
 import { getTarget } from "./targets.js";
 import { syncSelective, syncWholesale } from "./links.js";
 import { agentFileName, renderAgentFile } from "./render.js";
-import { loadCanonicalMcp, syncMcpToTarget } from "./mcp.js";
+import { loadCanonicalMcp, syncMcpToTarget, writeWithBackup } from "./mcp.js";
+import { parse as parseJsonc } from "jsonc-parser";
 import { loadState, saveState, recordDeployment, safeToRemove, sha256 } from "./state.js";
 
 export interface SyncOptions {
@@ -182,6 +183,42 @@ export function syncTarget(ws: Workspace, reg: Registry, targetId: TargetId, opt
       mode,
     });
     actions.push(...plan.actions);
+  }
+
+  // --- config-registered instructions (e.g. opencode "instructions" array) ---
+  // Some agents load extra instruction files via a config array instead of a
+  // scanned directory. Add-only: workspace paths are appended, user entries
+  // and unrelated config keys are preserved; the merge runs before the MCP
+  // merge so both land in the same file without stepping on each other.
+  if (target.instructionsConfig) {
+    const ic = target.instructionsConfig;
+    const wanted = ic.sources
+      .map((g) => path.join(ws.root, ws.config.assetsDir, g))
+      // skip sources absent from this workspace (glob -> check its base dir)
+      .filter((g) => fs.existsSync(g.includes("*") ? path.dirname(g) : g));
+    let existing: Record<string, any> = {};
+    if (fs.existsSync(ic.file)) {
+      try {
+        existing = parseJsonc(fs.readFileSync(ic.file, "utf-8")) ?? {};
+      } catch {
+        existing = {};
+      }
+    }
+    const current: string[] = Array.isArray(existing[ic.key]) ? existing[ic.key] : [];
+    const missing = wanted.filter((w) => !current.includes(w));
+    if (missing.length) {
+      actions.push({
+        kind: "merge-config",
+        target: ic.file,
+        detail: `${ic.key} += ${missing.join(", ")} (${current.length} user entries preserved)`,
+      });
+      if (opts.apply) {
+        writeWithBackup(
+          ic.file,
+          JSON.stringify({ ...existing, [ic.key]: [...current, ...missing] }, null, 2) + "\n",
+        );
+      }
+    }
   }
 
   // --- mcp ---

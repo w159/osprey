@@ -150,14 +150,24 @@ assets/
 
 ### Per-target support matrix
 
-| | skills | subagents | commands | rules / instructions | other surfaces | mcp |
-|---|---|---|---|---|---|---|
-| **claude** | symlink | symlink (`.md`) | symlink `commands/` | `rules/`, `AGENTS.md`, `CLAUDE.md` | `hooks/`, `plugins/`, `workflows/`, `scripts/`, `extensions/`, `plans/`, `context-mode/` | merge `~/.claude/mcp/mcp.json` |
-| **codex** | symlink | render `.toml` | symlink `prompts/` | `AGENTS.md` | — | merge `~/.codex/config.toml` |
-| **copilot** | symlink | render `.agent.md` | — (no user command dir) | `copilot-instructions.md` → `AGENTS.md` | — | merge `~/.copilot/mcp-config.json` |
-| **opencode** | symlink | symlink (`.md`) | symlink `commands/` | `AGENTS.md` | — | merge `opencode.jsonc` |
-| **pi** | symlink | symlink (`.md`) | symlink `commands/` | `AGENTS.md` | — | merge `~/.pi/agent/mcp.json` |
-| **vscode** | — | — | — | per-file links: `instructions/*.instructions.md` → `User/prompts/` | — | merge user `mcp.json` |
+| | skills | subagents | commands | rules / instructions | hooks | plugins | mcp |
+|---|---|---|---|---|---|---|---|
+| **claude** | symlink | symlink (`.md`) | symlink `commands/` | `rules/`, `AGENTS.md`, `CLAUDE.md` | symlink `hooks/` | symlink `plugins/` (native marketplace layout) | merge `~/.claude/mcp/mcp.json` |
+| **codex** | symlink | render `.toml` | symlink `prompts/` (flat `*.md`) | `AGENTS.md` (`~/.codex/rules/` is Starlark execpolicy — never linked) | symlink `hooks/` scripts dir (`hooks.json` stays user-authored) | `codex plugin` CLI + `config.toml`; cache not symlinkable | merge `~/.codex/config.toml` |
+| **copilot** | symlink | render `.agent.md` | — (no user command dir) | `copilot-instructions.md` → `AGENTS.md`, symlink `instructions/` | per-file links: `hooks/*.json` (user hook files preserved) | `copilot plugin install` → `installed-plugins/`; not symlinkable | merge `~/.copilot/mcp-config.json` |
+| **opencode** | symlink (also auto-reads `~/.claude/skills`) | symlink (`.md`) | symlink `commands/` | `AGENTS.md` + `rules/*.md` merged into the `instructions` config array | — | JS/TS plugin system — Claude-style plugins incompatible, never linked | merge `opencode.jsonc` |
+| **pi** | symlink | symlink (`.md`) | symlink `commands/` | `AGENTS.md` | — | — | merge `~/.pi/agent/mcp.json` |
+| **vscode** | — | — | — | per-file links: `instructions/*.instructions.md` → `User/prompts/` | — | Extensions view (`@agentPlugins`), VS Code-managed | merge user `mcp.json` |
+
+Claude also gets its extended surfaces wholesale: `workflows/`, `scripts/`,
+`extensions/`, `plans/`, `context-mode/`.
+
+Plugins are deliberately NOT one-size-fits-all: only Claude Code loads a
+plugins directory osprey can own via symlink. Codex and Copilot CLI manage
+plugin installs through their own CLIs (both can point at a local marketplace,
+so the workspace's `assets/plugins/` marketplaces remain the shared source),
+OpenCode plugins are JS modules with an incompatible format, and VS Code
+installs them as extensions.
 
 MCP quirks are handled per target: env-var secret syntax (`${VAR}` vs
 `{env:VAR}` vs raw name), argv merging for OpenCode, remote-server dropping for

@@ -88,6 +88,7 @@ export interface PlanAction {
     | "backup"
     | "write"
     | "merge-mcp"
+    | "merge-config"
     | "noop";
   target: string;
   detail: string;

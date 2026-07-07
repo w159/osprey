@@ -16,6 +16,7 @@ const KIND_COLOR: Record<string, (s: string) => string> = {
   backup: pc.yellow,
   unlink: pc.red,
   "merge-mcp": pc.cyan,
+  "merge-config": pc.cyan,
   mkdir: pc.dim,
   noop: pc.dim,
 };
