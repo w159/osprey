@@ -65,16 +65,27 @@ command = "npx"
 args = ["-y", "@upstash/context7-mcp"]
 ```
 
-## Symlink Compatibility
-Codex supports symlinks for:
-- `agents/` → symlink works
-- `commands/` → symlink works  
-- `hooks/` → symlink works
-- `skills/` and `plugins/` → not yet symlinked in your config
+## Symlink Compatibility (verified against official docs, 2026-07)
+- `prompts/` → symlink works; flat `*.md` files only, subdirectories are NOT
+  scanned (docs: developers.openai.com/codex/custom-prompts — deprecated in
+  favor of skills but still loaded). There is no `~/.codex/commands/` dir.
+- `hooks/` → symlink works as the conventional scripts dir; the discovered
+  surface is `~/.codex/hooks.json` (or `[hooks]` in config.toml). Hooks are
+  enabled by default (docs: developers.openai.com/codex/hooks).
+- `skills/` → symlink works; SKILL.md format is Claude-compatible
+  (docs: developers.openai.com/codex/skills).
+- `rules/` → do NOT link markdown here. `~/.codex/rules/*.rules` is Starlark
+  execpolicy (command permission rules), parsed by
+  `codex execpolicy check` (docs: developers.openai.com/codex/rules).
+- `plugins/` → do NOT link. Codex plugins are marketplace-based
+  (`codex plugin add`, `codex plugin marketplace add <local path|git>`), state
+  lives in config.toml; the on-disk cache location is undocumented
+  (docs: developers.openai.com/codex/plugins). To share the osprey plugin
+  library, register the workspace as a local marketplace instead.
 
-## Integration Points for agentic-tools
-- `~/.codex/agents` → link to agentic-tools/agents/
-- `~/.codex/commands` → link to agentic-tools/commands/
-- `~/.codex/hooks` → link to agentic-tools/hooks/
-- `~/.codex/skills` → link to agentic-tools/skills/ (needs adding)
-- `~/.codex/plugins` → link to agentic-tools/plugins/ (needs adding)
+## Integration Points for osprey
+- `~/.codex/prompts` → link to assets/commands/ (osprey defaultLink)
+- `~/.codex/hooks` → link to assets/hooks/ (osprey defaultLink)
+- `~/.codex/AGENTS.md` → link to assets/AGENTS.md (osprey defaultLink)
+- `~/.codex/skills` → selective per-skill links (osprey registry)
+- `~/.codex/agents` → rendered TOML from assets/agents/*.md (osprey renderer)
