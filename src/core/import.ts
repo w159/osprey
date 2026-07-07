@@ -416,6 +416,131 @@ function scanLiveClass(dir: string, cls: Cls): Array<[string, string]> {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Claude plugin + marketplace state
+// ---------------------------------------------------------------------------
+
+/**
+ * Claude's plugin world is state-file driven: installed_plugins.json (which
+ * plugins, at what version, from which marketplace) and
+ * known_marketplaces.json (where marketplaces come from). The caches under
+ * cache/ and marketplaces/ are re-downloadable, so importing the two state
+ * files IS importing the plugins.
+ */
+export interface PluginStateReport {
+  /** live ~/.claude/plugins already resolves into this workspace (post-sync) */
+  linked: boolean;
+  installed: string[];
+  marketplaces: string[];
+  newPlugins: string[];
+  newMarketplaces: string[];
+}
+
+function readJsonFile(p: string): any | null {
+  try {
+    return JSON.parse(fs.readFileSync(p, "utf-8"));
+  } catch {
+    return null;
+  }
+}
+
+function readPluginState(dir: string): { installed: any | null; markets: any | null } {
+  return {
+    installed: readJsonFile(path.join(dir, "installed_plugins.json")),
+    markets: readJsonFile(path.join(dir, "known_marketplaces.json")),
+  };
+}
+
+export function importPluginState(
+  ws: Workspace,
+  claudeHome: string,
+  opts: Pick<ImportOptions, "apply" | "prefer">,
+  problems: Problem[],
+): PluginStateReport | null {
+  const liveDir = path.join(claudeHome, "plugins");
+  const wsDir = path.join(ws.root, ws.config.assetsDir, "plugins");
+  if (!fs.existsSync(liveDir)) return null;
+
+  let liveReal: string;
+  try {
+    liveReal = fs.realpathSync(liveDir);
+  } catch {
+    problems.push({
+      severity: "warning",
+      code: "dangling_plugins_symlink",
+      path: liveDir,
+      detail: "live plugins dir is a dangling symlink; run `osprey sync --apply` to relink it",
+    });
+    return null;
+  }
+  const wsReal = fs.existsSync(ws.root) ? fs.realpathSync(ws.root) : ws.root;
+  const live = readPluginState(liveReal);
+
+  if (liveReal.startsWith(wsReal)) {
+    // already served from the workspace — nothing to copy, just report
+    return {
+      linked: true,
+      installed: Object.keys(live.installed?.plugins ?? {}).sort(),
+      marketplaces: Object.keys(live.markets ?? {}).sort(),
+      newPlugins: [],
+      newMarketplaces: [],
+    };
+  }
+
+  const prefer = opts.prefer ?? "ours";
+  const wsState = readPluginState(wsDir);
+
+  // add-only union; prefer=theirs lets the live definition replace ours
+  const mergedMarkets: Record<string, any> = { ...(wsState.markets ?? {}) };
+  const newMarketplaces: string[] = [];
+  for (const [id, def] of Object.entries<any>(live.markets ?? {})) {
+    if (!(id in mergedMarkets)) {
+      mergedMarkets[id] = def;
+      newMarketplaces.push(id);
+    } else if (prefer === "theirs") mergedMarkets[id] = def;
+  }
+
+  const mergedPlugins: Record<string, any> = { ...(wsState.installed?.plugins ?? {}) };
+  const newPlugins: string[] = [];
+  for (const [id, def] of Object.entries<any>(live.installed?.plugins ?? {})) {
+    if (!(id in mergedPlugins)) {
+      mergedPlugins[id] = def;
+      newPlugins.push(id);
+    } else if (prefer === "theirs") mergedPlugins[id] = def;
+  }
+
+  if (opts.apply) {
+    fs.mkdirSync(wsDir, { recursive: true });
+    if (live.installed || wsState.installed) {
+      const version = live.installed?.version ?? wsState.installed?.version ?? 2;
+      fs.writeFileSync(
+        path.join(wsDir, "installed_plugins.json"),
+        JSON.stringify({ version, plugins: mergedPlugins }, null, 2) + "\n",
+        "utf-8",
+      );
+    }
+    if (live.markets || wsState.markets) {
+      fs.writeFileSync(
+        path.join(wsDir, "known_marketplaces.json"),
+        JSON.stringify(mergedMarkets, null, 2) + "\n",
+        "utf-8",
+      );
+    }
+    // per-plugin enable/disable prefs: take the live copy only when we have none
+    const liveCfg = path.join(liveReal, "config.json");
+    const wsCfg = path.join(wsDir, "config.json");
+    if (fs.existsSync(liveCfg) && !fs.existsSync(wsCfg)) fs.copyFileSync(liveCfg, wsCfg);
+  }
+
+  return {
+    linked: false,
+    installed: Object.keys(mergedPlugins).sort(),
+    marketplaces: Object.keys(mergedMarkets).sort(),
+    newPlugins: newPlugins.sort(),
+    newMarketplaces: newMarketplaces.sort(),
+  };
+}
+
 export interface ImportReport {
   assets: ImportedAsset[];
   mcp: {
@@ -423,6 +548,7 @@ export interface ImportReport {
     newInCanonical: string[];
     canonicalPath: string;
   } | null;
+  plugins: PluginStateReport | null;
   activated: Partial<Record<Cls, number>>;
   problems: Problem[];
 }
@@ -438,7 +564,7 @@ export interface ImportOptions {
 }
 
 export function runImport(ws: Workspace, opts: ImportOptions): ImportReport {
-  const report: ImportReport = { assets: [], mcp: null, activated: {}, problems: [] };
+  const report: ImportReport = { assets: [], mcp: null, plugins: null, activated: {}, problems: [] };
   const detected = detectTargets(opts.homeOverride).filter(
     (d) => d.installed && (!opts.targetsFilter || opts.targetsFilter.includes(d.target.id)),
   );
@@ -473,6 +599,12 @@ export function runImport(ws: Workspace, opts: ImportOptions): ImportReport {
       mcpServers[id] = irToCanonical(ir);
     fs.mkdirSync(path.dirname(canonicalPath), { recursive: true });
     fs.writeFileSync(canonicalPath, JSON.stringify({ mcpServers }, null, 2) + "\n", "utf-8");
+  }
+
+  // --- 1.5 Claude plugin + marketplace state (state files ARE the plugins) ---
+  const claude = detected.find((d) => d.target.id === "claude");
+  if (claude) {
+    report.plugins = importPluginState(ws, claude.target.home, opts, report.problems);
   }
 
   // --- 2. Live-home assets (symlinks resolved to their real sources) ---
