@@ -1,0 +1,45 @@
+{
+  "name": "osprey-cli",
+  "version": "0.1.0",
+  "description": "One source of truth for your coding agents — skills, subagents, commands, MCP servers, hooks — synced across Claude Code, Codex, Copilot, OpenCode, Pi, and VS Code.",
+  "type": "module",
+  "bin": {
+    "osprey": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "commander": "^14.0.0",
+    "jsonc-parser": "^3.3.1",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  },
+  "keywords": [
+    "coding-agents",
+    "mcp",
+    "skills",
+    "claude-code",
+    "codex",
+    "copilot",
+    "dotfiles",
+    "symlink"
+  ],
+  "license": "MIT"
+}

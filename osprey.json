@@ -1,0 +1,62 @@
+{
+  "assetsDir": "assets",
+  "registryFile": "registry/active.json",
+  "mcpSource": "assets/mcp/mcp.json",
+  "mcpMerge": "add-only",
+  "targets": {
+    "claude": {
+      "enabled": true,
+      "mode": "symlink",
+      "extraLinks": [
+        {
+          "home": "plugins",
+          "source": "assets/plugins"
+        },
+        {
+          "home": "hooks",
+          "source": "assets/hooks"
+        },
+        {
+          "home": "rules",
+          "source": "assets/rules"
+        },
+        {
+          "home": "scripts",
+          "source": "assets/scripts"
+        },
+        {
+          "home": "workflows",
+          "source": "assets/workflows"
+        },
+        {
+          "home": "extensions",
+          "source": "assets/extensions"
+        },
+        {
+          "home": "plans",
+          "source": "assets/plans"
+        },
+        {
+          "home": "context-mode",
+          "source": "assets/context-mode"
+        },
+        {
+          "home": "AGENTS.md",
+          "source": "assets/AGENTS.md"
+        },
+        {
+          "home": "CLAUDE.md",
+          "source": "assets/CLAUDE.md"
+        }
+      ]
+    },
+    "codex": {
+      "enabled": true,
+      "mode": "symlink"
+    },
+    "copilot": {
+      "enabled": true,
+      "mode": "symlink"
+    }
+  }
+}
