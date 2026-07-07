@@ -1,0 +1,1 @@
+/var/folders/t4/3yydl26s5mqb99t84qw3_wrm0000gn/T/.tmpLfUior/rules/my-rule.md

@@ -1,0 +1,187 @@
+{
+  "version": 2,
+  "plugins": {
+    "claude-mem@thedotmack": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/thedotmack/claude-mem/13.10.2",
+        "version": "13.10.2",
+        "installedAt": "2026-06-03T11:39:53.562Z",
+        "lastUpdated": "2026-07-06T07:28:24.118Z",
+        "gitCommitSha": "804504b351cabbe45c63fa8692ff09c57e0d03e6"
+      }
+    ],
+    "context-mode@context-mode": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/context-mode/context-mode/1.0.169",
+        "version": "1.0.169",
+        "installedAt": "2026-06-03T11:39:53.562Z",
+        "lastUpdated": "2026-07-03T05:55:01.964Z",
+        "gitCommitSha": "ee78b02aac136a521dda721447cdbefc489bc067"
+      }
+    ],
+    "context7@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/context7/unknown",
+        "version": "unknown",
+        "installedAt": "2026-06-03T11:39:53.562Z",
+        "lastUpdated": "2026-07-07T09:29:29.474Z"
+      }
+    ],
+    "pyright-lsp@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/pyright-lsp/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-06-03T11:39:53.562Z",
+        "lastUpdated": "2026-06-03T11:39:53.562Z"
+      }
+    ],
+    "superpowers@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1",
+        "version": "6.1.1",
+        "installedAt": "2026-06-03T11:39:53.562Z",
+        "lastUpdated": "2026-07-03T03:33:26.003Z"
+      }
+    ],
+    "typescript-lsp@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/typescript-lsp/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-06-03T11:39:53.562Z",
+        "lastUpdated": "2026-06-03T11:39:53.562Z"
+      }
+    ],
+    "ui-ux-pro-max@ui-ux-pro-max-skill": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/ui-ux-pro-max-skill/ui-ux-pro-max/2.6.2",
+        "version": "2.6.2",
+        "installedAt": "2026-06-03T11:39:53.562Z",
+        "lastUpdated": "2026-07-03T03:33:27.636Z",
+        "gitCommitSha": "9ceab49a1c6e9bf23fa9ebc49ca7d4f0c6303a99"
+      }
+    ],
+    "understand-anything@understand-anything": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/understand-anything/understand-anything/2.8.2",
+        "version": "2.8.2",
+        "installedAt": "2026-06-04T12:22:34.465Z",
+        "lastUpdated": "2026-07-06T07:28:28.503Z",
+        "gitCommitSha": "73559a160645359c57be44c174935899dec9f9f2"
+      }
+    ],
+    "plugin-dev@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/plugin-dev/unknown",
+        "version": "unknown",
+        "installedAt": "2026-06-10T12:36:26.075Z",
+        "lastUpdated": "2026-07-07T09:29:29.475Z"
+      }
+    ],
+    "mcp-server-dev@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/mcp-server-dev/unknown",
+        "version": "unknown",
+        "installedAt": "2026-06-16T15:57:09.988Z",
+        "lastUpdated": "2026-07-07T09:29:29.474Z"
+      }
+    ],
+    "swift-lsp@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/swift-lsp/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-06-16T15:59:25.950Z",
+        "lastUpdated": "2026-06-16T15:59:25.950Z"
+      }
+    ],
+    "asana@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/asana/unknown",
+        "version": "unknown",
+        "installedAt": "2026-06-17T03:36:10.089Z",
+        "lastUpdated": "2026-07-07T09:29:29.475Z"
+      }
+    ],
+    "atlas@tech-tools": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/tech-tools/atlas/2.6.0",
+        "version": "2.6.0",
+        "installedAt": "2026-06-17T07:57:02.310Z",
+        "lastUpdated": "2026-07-06T09:18:15.000Z",
+        "gitCommitSha": "36aee78559f575205f8ad7c280530a166b2dc18e"
+      }
+    ],
+    "engineering@tech-tools": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/tech-tools/engineering/1.2.2",
+        "version": "1.2.2",
+        "installedAt": "2026-06-18T15:27:52.747Z",
+        "lastUpdated": "2026-07-02T23:00:04.838Z",
+        "gitCommitSha": "b71b69b8a3a44898051eec8ba4657fa709dd865a"
+      }
+    ],
+    "supermemory@supermemory-plugins": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/supermemory-plugins/supermemory/0.0.9",
+        "version": "0.0.9",
+        "installedAt": "2026-07-02T22:17:25.823Z",
+        "lastUpdated": "2026-07-02T22:17:25.823Z",
+        "gitCommitSha": "42cc164e8f8f0f8485184c0db5d8d6723ad1fac1"
+      }
+    ],
+    "compound-engineering@compound-engineering-plugin": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/compound-engineering-plugin/compound-engineering/3.18.0",
+        "version": "3.18.0",
+        "installedAt": "2026-07-02T22:17:25.823Z",
+        "lastUpdated": "2026-07-06T09:32:58.616Z",
+        "gitCommitSha": "1287b0985ce6a6a2a0b35e2302df5658b171cc6d"
+      }
+    ],
+    "it-operations@tech-tools": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/tech-tools/it-operations/1.2.3",
+        "version": "1.2.3",
+        "installedAt": "2026-07-02T23:38:37.850Z",
+        "lastUpdated": "2026-07-02T23:38:37.850Z",
+        "gitCommitSha": "b71b69b8a3a44898051eec8ba4657fa709dd865a"
+      }
+    ],
+    "customer-support@tech-tools": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/tech-tools/customer-support/1.1.1",
+        "version": "1.1.1",
+        "installedAt": "2026-07-02T23:41:28.247Z",
+        "lastUpdated": "2026-07-02T23:41:28.247Z",
+        "gitCommitSha": "b71b69b8a3a44898051eec8ba4657fa709dd865a"
+      }
+    ],
+    "vercel@claude-plugins-official": [
+      {
+        "scope": "user",
+        "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/vercel/0.44.0",
+        "version": "0.44.0",
+        "installedAt": "2026-07-03T04:36:13.096Z",
+        "lastUpdated": "2026-07-03T04:36:13.096Z",
+        "gitCommitSha": "5f3f0ad7931ad49d6a4c6ed43ab4bf4781a69f6d"
+      }
+    ]
+  }
+}

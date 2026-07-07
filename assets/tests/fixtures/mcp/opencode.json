@@ -1,0 +1,26 @@
+{
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@upstash/context7-mcp@latest"
+      ],
+      "enabled": true
+    },
+    "serena": {
+      "type": "local",
+      "command": [
+        "uvx",
+        "--from",
+        "git+https://github.com/w159/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "agent"
+      ],
+      "enabled": true
+    }
+  }
+}

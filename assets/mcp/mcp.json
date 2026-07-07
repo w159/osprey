@@ -1,0 +1,65 @@
+{
+  "mcpServers": {
+    "claude-mem": {
+      "command": "node",
+      "args": [
+        "/Users/jerry/MEGA/Projects/Agentic/osprey/assets/plugins/cache/thedotmack/claude-mem/13.9.3/scripts/mcp-server.cjs"
+      ]
+    },
+    "clippy": {
+      "url": "http://127.0.0.1:6015/mcp"
+    },
+    "magic": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@21st-dev/magic@latest"
+      ],
+      "env": {
+        "API_KEY": "${MAGIC_API_KEY}"
+      }
+    },
+    "microsoft-docs": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://learn.microsoft.com/api/mcp"
+      ]
+    },
+    "plaid": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-plaid",
+        "--client-id",
+        "68afd1094e74af00257f278b",
+        "--secret",
+        "7e64bb2dd54b117a748f44d9c1c27c"
+      ]
+    },
+    "sequentialthinking": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ]
+    },
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "pi"
+      ]
+    },
+    "sonarqube": {
+      "command": "sonar",
+      "args": [
+        "run",
+        "mcp"
+      ]
+    }
+  }
+}

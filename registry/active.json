@@ -1,0 +1,1417 @@
+{
+  "agents": [
+    {
+      "id": "Thinking-Beast-Mode",
+      "source": "agents/Thinking-Beast-Mode.agent.md"
+    },
+    {
+      "id": "Ultimate-Transparent-Thinking-Beast-Mode",
+      "source": "agents/Ultimate-Transparent-Thinking-Beast-Mode.agent.md"
+    },
+    {
+      "id": "WinFormsExpert",
+      "source": "agents/WinFormsExpert.agent.md"
+    },
+    {
+      "id": "aem-frontend-specialist",
+      "source": "agents/aem-frontend-specialist.agent.md"
+    },
+    {
+      "id": "amplitude-experiment-implementation",
+      "source": "agents/amplitude-experiment-implementation.agent.md"
+    },
+    {
+      "id": "apify-integration-expert",
+      "source": "agents/apify-integration-expert.agent.md"
+    },
+    {
+      "id": "aws-cloud-expert",
+      "source": "agents/aws-cloud-expert.agent.md"
+    },
+    {
+      "id": "aws-principal-architect",
+      "source": "agents/aws-principal-architect.agent.md"
+    },
+    {
+      "id": "aws-serverless-architect",
+      "source": "agents/aws-serverless-architect.agent.md"
+    },
+    {
+      "id": "azure-principal-architect",
+      "source": "agents/azure-principal-architect.md"
+    },
+    {
+      "id": "backend-architect",
+      "source": "agents/backend-architect.md"
+    },
+    {
+      "id": "caveman-mode",
+      "source": "agents/caveman-mode.agent.md"
+    },
+    {
+      "id": "clojure-interactive-programming",
+      "source": "agents/clojure-interactive-programming.agent.md"
+    },
+    {
+      "id": "code-reviewer",
+      "source": "agents/code-reviewer.agent.md"
+    },
+    {
+      "id": "codebase-explorer",
+      "source": "agents/codebase-explorer.md"
+    },
+    {
+      "id": "comet-opik",
+      "source": "agents/comet-opik.agent.md"
+    },
+    {
+      "id": "debugger",
+      "source": "agents/debugger.md"
+    },
+    {
+      "id": "delphi-expert",
+      "source": "agents/delphi-expert.agent.md"
+    },
+    {
+      "id": "devops-automator",
+      "source": "agents/devops-automator.agent.md"
+    },
+    {
+      "id": "dotnet-maui",
+      "source": "agents/dotnet-maui.agent.md"
+    },
+    {
+      "id": "drupal-expert",
+      "source": "agents/drupal-expert.agent.md"
+    },
+    {
+      "id": "dynatrace-expert",
+      "source": "agents/dynatrace-expert.agent.md"
+    },
+    {
+      "id": "ember",
+      "source": "agents/ember.agent.md"
+    },
+    {
+      "id": "expert-react-frontend-engineer",
+      "source": "agents/expert-react-frontend-engineer.agent.md"
+    },
+    {
+      "id": "frontend-developer",
+      "source": "agents/frontend-developer.md"
+    },
+    {
+      "id": "gilfoyle",
+      "source": "agents/gilfoyle.agent.md"
+    },
+    {
+      "id": "implementer",
+      "source": "agents/implementer.md"
+    },
+    {
+      "id": "java-mcp-expert",
+      "source": "agents/java-mcp-expert.agent.md"
+    },
+    {
+      "id": "jfrog-sec",
+      "source": "agents/jfrog-sec.agent.md"
+    },
+    {
+      "id": "kotlin-mcp-expert",
+      "source": "agents/kotlin-mcp-expert.agent.md"
+    },
+    {
+      "id": "kubestellar-console",
+      "source": "agents/kubestellar-console.agent.md"
+    },
+    {
+      "id": "laravel-expert-agent",
+      "source": "agents/laravel-expert-agent.agent.md"
+    },
+    {
+      "id": "lingodotdev-i18n",
+      "source": "agents/lingodotdev-i18n.agent.md"
+    },
+    {
+      "id": "mongodb-performance-advisor",
+      "source": "agents/mongodb-performance-advisor.agent.md"
+    },
+    {
+      "id": "neo4j-docker-client-generator",
+      "source": "agents/neo4j-docker-client-generator.agent.md"
+    },
+    {
+      "id": "nuxt-expert",
+      "source": "agents/nuxt-expert.agent.md"
+    },
+    {
+      "id": "octopus-deploy-release-notes-mcp",
+      "source": "agents/octopus-deploy-release-notes-mcp.agent.md"
+    },
+    {
+      "id": "oracle-to-postgres-migration-expert",
+      "source": "agents/oracle-to-postgres-migration-expert.agent.md"
+    },
+    {
+      "id": "php-mcp-expert",
+      "source": "agents/php-mcp-expert.agent.md"
+    },
+    {
+      "id": "pimcore-expert",
+      "source": "agents/pimcore-expert.agent.md"
+    },
+    {
+      "id": "platform-sre-kubernetes",
+      "source": "agents/platform-sre-kubernetes.agent.md"
+    },
+    {
+      "id": "postgresql-dba",
+      "source": "agents/postgresql-dba.agent.md"
+    },
+    {
+      "id": "react18-auditor",
+      "source": "agents/react18-auditor.agent.md"
+    },
+    {
+      "id": "react18-batching-fixer",
+      "source": "agents/react18-batching-fixer.agent.md"
+    },
+    {
+      "id": "react18-class-surgeon",
+      "source": "agents/react18-class-surgeon.agent.md"
+    },
+    {
+      "id": "react18-commander",
+      "source": "agents/react18-commander.agent.md"
+    },
+    {
+      "id": "react18-dep-surgeon",
+      "source": "agents/react18-dep-surgeon.agent.md"
+    },
+    {
+      "id": "react18-test-guardian",
+      "source": "agents/react18-test-guardian.agent.md"
+    },
+    {
+      "id": "react19-auditor",
+      "source": "agents/react19-auditor.agent.md"
+    },
+    {
+      "id": "react19-commander",
+      "source": "agents/react19-commander.agent.md"
+    },
+    {
+      "id": "react19-dep-surgeon",
+      "source": "agents/react19-dep-surgeon.agent.md"
+    },
+    {
+      "id": "react19-migrator",
+      "source": "agents/react19-migrator.agent.md"
+    },
+    {
+      "id": "react19-test-guardian",
+      "source": "agents/react19-test-guardian.agent.md"
+    },
+    {
+      "id": "ruby-mcp-expert",
+      "source": "agents/ruby-mcp-expert.agent.md"
+    },
+    {
+      "id": "rust-mcp-expert",
+      "source": "agents/rust-mcp-expert.agent.md"
+    },
+    {
+      "id": "salesforce-apex-triggers",
+      "source": "agents/salesforce-apex-triggers.agent.md"
+    },
+    {
+      "id": "salesforce-aura-lwc",
+      "source": "agents/salesforce-aura-lwc.agent.md"
+    },
+    {
+      "id": "salesforce-expert",
+      "source": "agents/salesforce-expert.agent.md"
+    },
+    {
+      "id": "salesforce-flow",
+      "source": "agents/salesforce-flow.agent.md"
+    },
+    {
+      "id": "salesforce-visualforce",
+      "source": "agents/salesforce-visualforce.agent.md"
+    },
+    {
+      "id": "secondary-expert-validator",
+      "source": "agents/secondary-expert-validator.agent.md"
+    },
+    {
+      "id": "security-engineer",
+      "source": "agents/security-engineer.md"
+    },
+    {
+      "id": "shopify-expert",
+      "source": "agents/shopify-expert.agent.md"
+    },
+    {
+      "id": "stackhawk-security-onboarding",
+      "source": "agents/stackhawk-security-onboarding.agent.md"
+    },
+    {
+      "id": "swift-mcp-expert",
+      "source": "agents/swift-mcp-expert.agent.md"
+    },
+    {
+      "id": "task-orchestrator",
+      "source": "agents/task-orchestrator.agent.md"
+    },
+    {
+      "id": "tdd-green",
+      "source": "agents/tdd-green.agent.md"
+    },
+    {
+      "id": "tdd-red",
+      "source": "agents/tdd-red.agent.md"
+    },
+    {
+      "id": "tdd-refactor",
+      "source": "agents/tdd-refactor.agent.md"
+    },
+    {
+      "id": "terraform-aws-implement",
+      "source": "agents/terraform-aws-implement.agent.md"
+    },
+    {
+      "id": "terraform-aws-planning",
+      "source": "agents/terraform-aws-planning.agent.md"
+    },
+    {
+      "id": "terraform-iac-reviewer",
+      "source": "agents/terraform-iac-reviewer.agent.md"
+    },
+    {
+      "id": "terraform",
+      "source": "agents/terraform.agent.md"
+    },
+    {
+      "id": "test-engineer",
+      "source": "agents/test-engineer.agent.md"
+    },
+    {
+      "id": "test-executor",
+      "source": "agents/test-executor.md"
+    },
+    {
+      "id": "vuejs-expert",
+      "source": "agents/vuejs-expert.agent.md"
+    }
+  ],
+  "skills": [
+    {
+      "id": "acquire-codebase-knowledge",
+      "source": "skills/acquire-codebase-knowledge"
+    },
+    {
+      "id": "acreadiness-assess",
+      "source": "skills/acreadiness-assess"
+    },
+    {
+      "id": "acreadiness-generate-instructions",
+      "source": "skills/acreadiness-generate-instructions"
+    },
+    {
+      "id": "acreadiness-policy",
+      "source": "skills/acreadiness-policy"
+    },
+    {
+      "id": "add-educational-comments",
+      "source": "skills/add-educational-comments"
+    },
+    {
+      "id": "adobe-illustrator-scripting",
+      "source": "skills/adobe-illustrator-scripting"
+    },
+    {
+      "id": "agent-browser",
+      "source": "skills/agent-browser"
+    },
+    {
+      "id": "agent-governance",
+      "source": "skills/agent-governance"
+    },
+    {
+      "id": "agent-owasp-compliance",
+      "source": "skills/agent-owasp-compliance"
+    },
+    {
+      "id": "agent-supply-chain",
+      "source": "skills/agent-supply-chain"
+    },
+    {
+      "id": "agentic-eval",
+      "source": "skills/agentic-eval"
+    },
+    {
+      "id": "ai-prompt-engineering-safety-review",
+      "source": "skills/ai-prompt-engineering-safety-review"
+    },
+    {
+      "id": "ai-ready",
+      "source": "skills/ai-ready"
+    },
+    {
+      "id": "ai-team-orchestration",
+      "source": "skills/ai-team-orchestration"
+    },
+    {
+      "id": "appinsights-instrumentation",
+      "source": "skills/appinsights-instrumentation"
+    },
+    {
+      "id": "apple-appstore-reviewer",
+      "source": "skills/apple-appstore-reviewer"
+    },
+    {
+      "id": "arch-linux-triage",
+      "source": "skills/arch-linux-triage"
+    },
+    {
+      "id": "architecture-blueprint-generator",
+      "source": "skills/architecture-blueprint-generator"
+    },
+    {
+      "id": "ascii-art",
+      "source": "skills/ascii-art"
+    },
+    {
+      "id": "audit-integrity",
+      "source": "skills/audit-integrity"
+    },
+    {
+      "id": "automate-this",
+      "source": "skills/automate-this"
+    },
+    {
+      "id": "autoresearch",
+      "source": "skills/autoresearch"
+    },
+    {
+      "id": "aws-cdk-python-setup",
+      "source": "skills/aws-cdk-python-setup"
+    },
+    {
+      "id": "aws-cost-optimize",
+      "source": "skills/aws-cost-optimize"
+    },
+    {
+      "id": "aws-resource-health-diagnose",
+      "source": "skills/aws-resource-health-diagnose"
+    },
+    {
+      "id": "aws-resource-query",
+      "source": "skills/aws-resource-query"
+    },
+    {
+      "id": "aws-well-architected-review",
+      "source": "skills/aws-well-architected-review"
+    },
+    {
+      "id": "az-cost-optimize",
+      "source": "skills/az-cost-optimize"
+    },
+    {
+      "id": "azure-architecture-autopilot",
+      "source": "skills/azure-architecture-autopilot"
+    },
+    {
+      "id": "azure-deployment-preflight",
+      "source": "skills/azure-deployment-preflight"
+    },
+    {
+      "id": "azure-devops-cli",
+      "source": "skills/azure-devops-cli"
+    },
+    {
+      "id": "azure-pricing",
+      "source": "skills/azure-pricing"
+    },
+    {
+      "id": "azure-resource-health-diagnose",
+      "source": "skills/azure-resource-health-diagnose"
+    },
+    {
+      "id": "azure-resource-visualizer",
+      "source": "skills/azure-resource-visualizer"
+    },
+    {
+      "id": "azure-role-selector",
+      "source": "skills/azure-role-selector"
+    },
+    {
+      "id": "azure-smart-city-iot-solution-builder",
+      "source": "skills/azure-smart-city-iot-solution-builder"
+    },
+    {
+      "id": "azure-static-web-apps",
+      "source": "skills/azure-static-web-apps"
+    },
+    {
+      "id": "batch-files",
+      "source": "skills/batch-files"
+    },
+    {
+      "id": "bigquery-pipeline-audit",
+      "source": "skills/bigquery-pipeline-audit"
+    },
+    {
+      "id": "boost-prompt",
+      "source": "skills/boost-prompt"
+    },
+    {
+      "id": "brag-sheet",
+      "source": "skills/brag-sheet"
+    },
+    {
+      "id": "breakdown-epic-arch",
+      "source": "skills/breakdown-epic-arch"
+    },
+    {
+      "id": "breakdown-epic-pm",
+      "source": "skills/breakdown-epic-pm"
+    },
+    {
+      "id": "breakdown-feature-implementation",
+      "source": "skills/breakdown-feature-implementation"
+    },
+    {
+      "id": "breakdown-feature-prd",
+      "source": "skills/breakdown-feature-prd"
+    },
+    {
+      "id": "breakdown-plan",
+      "source": "skills/breakdown-plan"
+    },
+    {
+      "id": "breakdown-test",
+      "source": "skills/breakdown-test"
+    },
+    {
+      "id": "centos-linux-triage",
+      "source": "skills/centos-linux-triage"
+    },
+    {
+      "id": "chrome-devtools",
+      "source": "skills/chrome-devtools"
+    },
+    {
+      "id": "cli-mastery",
+      "source": "skills/cli-mastery"
+    },
+    {
+      "id": "cloud-design-patterns",
+      "source": "skills/cloud-design-patterns"
+    },
+    {
+      "id": "code-exemplars-blueprint-generator",
+      "source": "skills/code-exemplars-blueprint-generator"
+    },
+    {
+      "id": "code-tour",
+      "source": "skills/code-tour"
+    },
+    {
+      "id": "codeql",
+      "source": "skills/codeql"
+    },
+    {
+      "id": "comment-code-generate-a-tutorial",
+      "source": "skills/comment-code-generate-a-tutorial"
+    },
+    {
+      "id": "commit-message-storyteller",
+      "source": "skills/commit-message-storyteller"
+    },
+    {
+      "id": "containerize-aspnet-framework",
+      "source": "skills/containerize-aspnet-framework"
+    },
+    {
+      "id": "containerize-aspnetcore",
+      "source": "skills/containerize-aspnetcore"
+    },
+    {
+      "id": "content-management-systems",
+      "source": "skills/content-management-systems"
+    },
+    {
+      "id": "context-map",
+      "source": "skills/context-map"
+    },
+    {
+      "id": "conventional-branch",
+      "source": "skills/conventional-branch"
+    },
+    {
+      "id": "conventional-commit",
+      "source": "skills/conventional-commit"
+    },
+    {
+      "id": "convert-plaintext-to-md",
+      "source": "skills/convert-plaintext-to-md"
+    },
+    {
+      "id": "copilot-cli-quickstart",
+      "source": "skills/copilot-cli-quickstart"
+    },
+    {
+      "id": "copilot-instructions-blueprint-generator",
+      "source": "skills/copilot-instructions-blueprint-generator"
+    },
+    {
+      "id": "copilot-sdk",
+      "source": "skills/copilot-sdk"
+    },
+    {
+      "id": "copilot-spaces",
+      "source": "skills/copilot-spaces"
+    },
+    {
+      "id": "copilot-usage-metrics",
+      "source": "skills/copilot-usage-metrics"
+    },
+    {
+      "id": "create-agentsmd",
+      "source": "skills/create-agentsmd"
+    },
+    {
+      "id": "create-architectural-decision-record",
+      "source": "skills/create-architectural-decision-record"
+    },
+    {
+      "id": "daily-prep",
+      "source": "skills/daily-prep"
+    },
+    {
+      "id": "dependabot",
+      "source": "skills/dependabot"
+    },
+    {
+      "id": "diagnose",
+      "source": "skills/diagnose"
+    },
+    {
+      "id": "documentation-writer",
+      "source": "skills/documentation-writer"
+    },
+    {
+      "id": "doublecheck",
+      "source": "skills/doublecheck"
+    },
+    {
+      "id": "editorconfig",
+      "source": "skills/editorconfig"
+    },
+    {
+      "id": "email-drafter",
+      "source": "skills/email-drafter"
+    },
+    {
+      "id": "entra-agent-user",
+      "source": "skills/entra-agent-user"
+    },
+    {
+      "id": "eval-driven-dev",
+      "source": "skills/eval-driven-dev"
+    },
+    {
+      "id": "exam-ready",
+      "source": "skills/exam-ready"
+    },
+    {
+      "id": "eyeball",
+      "source": "skills/eyeball"
+    },
+    {
+      "id": "finalize-agent-prompt",
+      "source": "skills/finalize-agent-prompt"
+    },
+    {
+      "id": "from-the-other-side-anitta",
+      "source": "skills/from-the-other-side-anitta"
+    },
+    {
+      "id": "from-the-other-side-quinn",
+      "source": "skills/from-the-other-side-quinn"
+    },
+    {
+      "id": "from-the-other-side-vega",
+      "source": "skills/from-the-other-side-vega"
+    },
+    {
+      "id": "from-the-other-side-wiggins",
+      "source": "skills/from-the-other-side-wiggins"
+    },
+    {
+      "id": "frontend-design",
+      "source": "skills/frontend-design"
+    },
+    {
+      "id": "game-engine",
+      "source": "skills/game-engine"
+    },
+    {
+      "id": "gdpr-compliant",
+      "source": "skills/gdpr-compliant"
+    },
+    {
+      "id": "gen-specs-as-issues",
+      "source": "skills/gen-specs-as-issues"
+    },
+    {
+      "id": "generate-custom-instructions-from-codebase",
+      "source": "skills/generate-custom-instructions-from-codebase"
+    },
+    {
+      "id": "generate-image",
+      "source": "skills/generate-image"
+    },
+    {
+      "id": "geofeed-tuner",
+      "source": "skills/geofeed-tuner"
+    },
+    {
+      "id": "gsap-framer-scroll-animation",
+      "source": "skills/gsap-framer-scroll-animation"
+    },
+    {
+      "id": "harness-engineering",
+      "source": "skills/harness-engineering"
+    },
+    {
+      "id": "image-annotations",
+      "source": "skills/image-annotations"
+    },
+    {
+      "id": "image-manipulation-image-magick",
+      "source": "skills/image-manipulation-image-magick"
+    },
+    {
+      "id": "impediment-prioritization",
+      "source": "skills/impediment-prioritization"
+    },
+    {
+      "id": "import-infrastructure-as-code",
+      "source": "skills/import-infrastructure-as-code"
+    },
+    {
+      "id": "init",
+      "source": "skills/init"
+    },
+    {
+      "id": "integrate-context-matic",
+      "source": "skills/integrate-context-matic"
+    },
+    {
+      "id": "issue-fields-migration",
+      "source": "skills/issue-fields-migration"
+    },
+    {
+      "id": "java-add-graalvm-native-image-support",
+      "source": "skills/java-add-graalvm-native-image-support"
+    },
+    {
+      "id": "java-docs",
+      "source": "skills/java-docs"
+    },
+    {
+      "id": "java-junit",
+      "source": "skills/java-junit"
+    },
+    {
+      "id": "java-mcp-server-generator",
+      "source": "skills/java-mcp-server-generator"
+    },
+    {
+      "id": "java-refactoring-extract-method",
+      "source": "skills/java-refactoring-extract-method"
+    },
+    {
+      "id": "java-refactoring-remove-parameter",
+      "source": "skills/java-refactoring-remove-parameter"
+    },
+    {
+      "id": "java-springboot",
+      "source": "skills/java-springboot"
+    },
+    {
+      "id": "javascript-typescript-jest",
+      "source": "skills/javascript-typescript-jest"
+    },
+    {
+      "id": "linkedin-post-formatter",
+      "source": "skills/linkedin-post-formatter"
+    },
+    {
+      "id": "lsp-setup",
+      "source": "skills/lsp-setup"
+    },
+    {
+      "id": "make-repo-contribution",
+      "source": "skills/make-repo-contribution"
+    },
+    {
+      "id": "markdown-to-html",
+      "source": "skills/markdown-to-html"
+    },
+    {
+      "id": "mcp-cli",
+      "source": "skills/mcp-cli"
+    },
+    {
+      "id": "mcp-copilot-studio-server-generator",
+      "source": "skills/mcp-copilot-studio-server-generator"
+    },
+    {
+      "id": "mcp-create-adaptive-cards",
+      "source": "skills/mcp-create-adaptive-cards"
+    },
+    {
+      "id": "mcp-create-declarative-agent",
+      "source": "skills/mcp-create-declarative-agent"
+    },
+    {
+      "id": "mcp-deploy-manage-agents",
+      "source": "skills/mcp-deploy-manage-agents"
+    },
+    {
+      "id": "mcp-security-audit",
+      "source": "skills/mcp-security-audit"
+    },
+    {
+      "id": "md-to-docx",
+      "source": "skills/md-to-docx"
+    },
+    {
+      "id": "meeting-minutes",
+      "source": "skills/meeting-minutes"
+    },
+    {
+      "id": "memory-merger",
+      "source": "skills/memory-merger"
+    },
+    {
+      "id": "mentoring-juniors",
+      "source": "skills/mentoring-juniors"
+    },
+    {
+      "id": "microsoft-agent-framework",
+      "source": "skills/microsoft-agent-framework"
+    },
+    {
+      "id": "microsoft-code-reference",
+      "source": "skills/microsoft-code-reference"
+    },
+    {
+      "id": "microsoft-docs",
+      "source": "skills/microsoft-docs"
+    },
+    {
+      "id": "microsoft-foundry",
+      "source": "skills/microsoft-foundry"
+    },
+    {
+      "id": "microsoft-skill-creator",
+      "source": "skills/microsoft-skill-creator"
+    },
+    {
+      "id": "migrating-oracle-to-postgres-stored-procedures",
+      "source": "skills/migrating-oracle-to-postgres-stored-procedures"
+    },
+    {
+      "id": "minecraft-plugin-development",
+      "source": "skills/minecraft-plugin-development"
+    },
+    {
+      "id": "mini-context-graph",
+      "source": "skills/mini-context-graph"
+    },
+    {
+      "id": "mkdocs-translations",
+      "source": "skills/mkdocs-translations"
+    },
+    {
+      "id": "msgraph-sdk",
+      "source": "skills/msgraph-sdk"
+    },
+    {
+      "id": "msstore-cli",
+      "source": "skills/msstore-cli"
+    },
+    {
+      "id": "multi-stage-dockerfile",
+      "source": "skills/multi-stage-dockerfile"
+    },
+    {
+      "id": "mvvm-toolkit",
+      "source": "skills/mvvm-toolkit"
+    },
+    {
+      "id": "mvvm-toolkit-di",
+      "source": "skills/mvvm-toolkit-di"
+    },
+    {
+      "id": "mvvm-toolkit-messenger",
+      "source": "skills/mvvm-toolkit-messenger"
+    },
+    {
+      "id": "namecheap",
+      "source": "skills/namecheap"
+    },
+    {
+      "id": "nano-banana-pro-openrouter",
+      "source": "skills/nano-banana-pro-openrouter"
+    },
+    {
+      "id": "napkin",
+      "source": "skills/napkin"
+    },
+    {
+      "id": "next-intl-add-language",
+      "source": "skills/next-intl-add-language"
+    },
+    {
+      "id": "noob-mode",
+      "source": "skills/noob-mode"
+    },
+    {
+      "id": "nuget-manager",
+      "source": "skills/nuget-manager"
+    },
+    {
+      "id": "onboard-context-matic",
+      "source": "skills/onboard-context-matic"
+    },
+    {
+      "id": "oo-component-documentation",
+      "source": "skills/oo-component-documentation"
+    },
+    {
+      "id": "openapi-to-application-code",
+      "source": "skills/openapi-to-application-code"
+    },
+    {
+      "id": "optimize-simplicite-logs",
+      "source": "skills/optimize-simplicite-logs"
+    },
+    {
+      "id": "orchestration",
+      "source": "skills/orchestration"
+    },
+    {
+      "id": "pdftk-server",
+      "source": "skills/pdftk-server"
+    },
+    {
+      "id": "penpot-uiux-design",
+      "source": "skills/penpot-uiux-design"
+    },
+    {
+      "id": "performance-review-writer",
+      "source": "skills/performance-review-writer"
+    },
+    {
+      "id": "plantuml-ascii",
+      "source": "skills/plantuml-ascii"
+    },
+    {
+      "id": "playwright-automation-fill-in-form",
+      "source": "skills/playwright-automation-fill-in-form"
+    },
+    {
+      "id": "playwright-explore-website",
+      "source": "skills/playwright-explore-website"
+    },
+    {
+      "id": "playwright-generate-test",
+      "source": "skills/playwright-generate-test"
+    },
+    {
+      "id": "postgresql-code-review",
+      "source": "skills/postgresql-code-review"
+    },
+    {
+      "id": "postgresql-optimization",
+      "source": "skills/postgresql-optimization"
+    },
+    {
+      "id": "power-apps-code-app-scaffold",
+      "source": "skills/power-apps-code-app-scaffold"
+    },
+    {
+      "id": "power-bi-dax-optimization",
+      "source": "skills/power-bi-dax-optimization"
+    },
+    {
+      "id": "power-bi-model-design-review",
+      "source": "skills/power-bi-model-design-review"
+    },
+    {
+      "id": "power-bi-performance-troubleshooting",
+      "source": "skills/power-bi-performance-troubleshooting"
+    },
+    {
+      "id": "power-bi-report-design-consultation",
+      "source": "skills/power-bi-report-design-consultation"
+    },
+    {
+      "id": "power-platform-architect",
+      "source": "skills/power-platform-architect"
+    },
+    {
+      "id": "power-platform-mcp-connector-suite",
+      "source": "skills/power-platform-mcp-connector-suite"
+    },
+    {
+      "id": "powerbi-modeling",
+      "source": "skills/powerbi-modeling"
+    },
+    {
+      "id": "pr-dashboard",
+      "source": "skills/pr-dashboard"
+    },
+    {
+      "id": "pr-screenshots",
+      "source": "skills/pr-screenshots"
+    },
+    {
+      "id": "prd",
+      "source": "skills/prd"
+    },
+    {
+      "id": "premium-frontend-ui",
+      "source": "skills/premium-frontend-ui"
+    },
+    {
+      "id": "project-workflow-analysis-blueprint-generator",
+      "source": "skills/project-workflow-analysis-blueprint-generator"
+    },
+    {
+      "id": "publish-to-pages",
+      "source": "skills/publish-to-pages"
+    },
+    {
+      "id": "pytest-coverage",
+      "source": "skills/pytest-coverage"
+    },
+    {
+      "id": "python-azure-iot-edge-modules",
+      "source": "skills/python-azure-iot-edge-modules"
+    },
+    {
+      "id": "python-mcp-server-generator",
+      "source": "skills/python-mcp-server-generator"
+    },
+    {
+      "id": "python-pypi-package-builder",
+      "source": "skills/python-pypi-package-builder"
+    },
+    {
+      "id": "quality-playbook",
+      "source": "skills/quality-playbook"
+    },
+    {
+      "id": "quasi-coder",
+      "source": "skills/quasi-coder"
+    },
+    {
+      "id": "react-audit-grep-patterns",
+      "source": "skills/react-audit-grep-patterns"
+    },
+    {
+      "id": "react-container-presentation-component",
+      "source": "skills/react-container-presentation-component"
+    },
+    {
+      "id": "react19-concurrent-patterns",
+      "source": "skills/react19-concurrent-patterns"
+    },
+    {
+      "id": "react19-source-patterns",
+      "source": "skills/react19-source-patterns"
+    },
+    {
+      "id": "react19-test-patterns",
+      "source": "skills/react19-test-patterns"
+    },
+    {
+      "id": "readme-blueprint-generator",
+      "source": "skills/readme-blueprint-generator"
+    },
+    {
+      "id": "refactor",
+      "source": "skills/refactor"
+    },
+    {
+      "id": "refactor-method-complexity-reduce",
+      "source": "skills/refactor-method-complexity-reduce"
+    },
+    {
+      "id": "refactor-plan",
+      "source": "skills/refactor-plan"
+    },
+    {
+      "id": "remember",
+      "source": "skills/remember"
+    },
+    {
+      "id": "remember-interactive-programming",
+      "source": "skills/remember-interactive-programming"
+    },
+    {
+      "id": "repo-story-time",
+      "source": "skills/repo-story-time"
+    },
+    {
+      "id": "research",
+      "source": "skills/research"
+    },
+    {
+      "id": "resemble-detect",
+      "source": "skills/resemble-detect"
+    },
+    {
+      "id": "review-and-refactor",
+      "source": "skills/review-and-refactor"
+    },
+    {
+      "id": "reviewing-oracle-to-postgres-migration",
+      "source": "skills/reviewing-oracle-to-postgres-migration"
+    },
+    {
+      "id": "rhino3d-scripts",
+      "source": "skills/rhino3d-scripts"
+    },
+    {
+      "id": "roundup",
+      "source": "skills/roundup"
+    },
+    {
+      "id": "roundup-setup",
+      "source": "skills/roundup-setup"
+    },
+    {
+      "id": "ruby-mcp-server-generator",
+      "source": "skills/ruby-mcp-server-generator"
+    },
+    {
+      "id": "ruff-recursive-fix",
+      "source": "skills/ruff-recursive-fix"
+    },
+    {
+      "id": "rust-mcp-server-generator",
+      "source": "skills/rust-mcp-server-generator"
+    },
+    {
+      "id": "sandbox-npm-install",
+      "source": "skills/sandbox-npm-install"
+    },
+    {
+      "id": "scoutqa-test",
+      "source": "skills/scoutqa-test"
+    },
+    {
+      "id": "screen-recording",
+      "source": "skills/screen-recording"
+    },
+    {
+      "id": "secret-scanning",
+      "source": "skills/secret-scanning"
+    },
+    {
+      "id": "security-review",
+      "source": "skills/security-review"
+    },
+    {
+      "id": "semantic-kernel",
+      "source": "skills/semantic-kernel"
+    },
+    {
+      "id": "setup-my-iq",
+      "source": "skills/setup-my-iq"
+    },
+    {
+      "id": "shuffle-json-data",
+      "source": "skills/shuffle-json-data"
+    },
+    {
+      "id": "slang-shader-engineer",
+      "source": "skills/slang-shader-engineer"
+    },
+    {
+      "id": "snowflake-semanticview",
+      "source": "skills/snowflake-semanticview"
+    },
+    {
+      "id": "sponsor-finder",
+      "source": "skills/sponsor-finder"
+    },
+    {
+      "id": "spring-boot-testing",
+      "source": "skills/spring-boot-testing"
+    },
+    {
+      "id": "sql-code-review",
+      "source": "skills/sql-code-review"
+    },
+    {
+      "id": "sql-optimization",
+      "source": "skills/sql-optimization"
+    },
+    {
+      "id": "sql-server-table-reconciliation",
+      "source": "skills/sql-server-table-reconciliation"
+    },
+    {
+      "id": "ssma-console",
+      "source": "skills/ssma-console"
+    },
+    {
+      "id": "structured-autonomy-generate",
+      "source": "skills/structured-autonomy-generate"
+    },
+    {
+      "id": "structured-autonomy-implement",
+      "source": "skills/structured-autonomy-implement"
+    },
+    {
+      "id": "structured-autonomy-plan",
+      "source": "skills/structured-autonomy-plan"
+    },
+    {
+      "id": "suggest-awesome-github-copilot-agents",
+      "source": "skills/suggest-awesome-github-copilot-agents"
+    },
+    {
+      "id": "suggest-awesome-github-copilot-instructions",
+      "source": "skills/suggest-awesome-github-copilot-instructions"
+    },
+    {
+      "id": "suggest-awesome-github-copilot-skills",
+      "source": "skills/suggest-awesome-github-copilot-skills"
+    },
+    {
+      "id": "swift-mcp-server-generator",
+      "source": "skills/swift-mcp-server-generator"
+    },
+    {
+      "id": "technology-stack-blueprint-generator",
+      "source": "skills/technology-stack-blueprint-generator"
+    },
+    {
+      "id": "terraform-azurerm-set-diff-analyzer",
+      "source": "skills/terraform-azurerm-set-diff-analyzer"
+    },
+    {
+      "id": "threat-model-analyst",
+      "source": "skills/threat-model-analyst"
+    },
+    {
+      "id": "tldr-prompt",
+      "source": "skills/tldr-prompt"
+    },
+    {
+      "id": "transloadit-media-processing",
+      "source": "skills/transloadit-media-processing"
+    },
+    {
+      "id": "typescript-mcp-server-generator",
+      "source": "skills/typescript-mcp-server-generator"
+    },
+    {
+      "id": "typespec-api-operations",
+      "source": "skills/typespec-api-operations"
+    },
+    {
+      "id": "typespec-create-agent",
+      "source": "skills/typespec-create-agent"
+    },
+    {
+      "id": "typespec-create-api-plugin",
+      "source": "skills/typespec-create-api-plugin"
+    },
+    {
+      "id": "ui-screenshots",
+      "source": "skills/ui-screenshots"
+    },
+    {
+      "id": "unit-test-vue-pinia",
+      "source": "skills/unit-test-vue-pinia"
+    },
+    {
+      "id": "update-avm-modules-in-bicep",
+      "source": "skills/update-avm-modules-in-bicep"
+    },
+    {
+      "id": "update-implementation-plan",
+      "source": "skills/update-implementation-plan"
+    },
+    {
+      "id": "update-llms",
+      "source": "skills/update-llms"
+    },
+    {
+      "id": "update-markdown-file-index",
+      "source": "skills/update-markdown-file-index"
+    },
+    {
+      "id": "update-specification",
+      "source": "skills/update-specification"
+    },
+    {
+      "id": "vardoger-analyze",
+      "source": "skills/vardoger-analyze"
+    },
+    {
+      "id": "vscode-ext-commands",
+      "source": "skills/vscode-ext-commands"
+    },
+    {
+      "id": "vscode-ext-localization",
+      "source": "skills/vscode-ext-localization"
+    },
+    {
+      "id": "web-design-reviewer",
+      "source": "skills/web-design-reviewer"
+    },
+    {
+      "id": "webapp-testing",
+      "source": "skills/webapp-testing"
+    },
+    {
+      "id": "what-context-needed",
+      "source": "skills/what-context-needed"
+    },
+    {
+      "id": "winmd-api-search",
+      "source": "skills/winmd-api-search"
+    },
+    {
+      "id": "workiq-copilot",
+      "source": "skills/workiq-copilot"
+    },
+    {
+      "id": "write-coding-standards-from-file",
+      "source": "skills/write-coding-standards-from-file"
+    },
+    {
+      "id": "zen-comprehensive-review",
+      "source": "skills/zen-comprehensive-review"
+    },
+    {
+      "id": "zen-review",
+      "source": "skills/zen-review"
+    },
+    {
+      "id": "excel-xlsx",
+      "source": "skills/excel-xlsx"
+    },
+    {
+      "id": "powerpoint-pptx",
+      "source": "skills/powerpoint-pptx"
+    },
+    {
+      "id": "word-docx",
+      "source": "skills/word-docx"
+    },
+    {
+      "id": "zen-discovery",
+      "source": "skills/zen-discovery"
+    },
+    {
+      "id": "zen-office-docx",
+      "source": "skills/zen-office-docx"
+    },
+    {
+      "id": "zen-office-pdf",
+      "source": "skills/zen-office-pdf"
+    },
+    {
+      "id": "zen-office-pptx",
+      "source": "skills/zen-office-pptx"
+    },
+    {
+      "id": "zen-office-xlsx",
+      "source": "skills/zen-office-xlsx"
+    },
+    {
+      "id": "zen-sentry",
+      "source": "skills/zen-sentry"
+    },
+    {
+      "id": "zenflow-brainstormer",
+      "source": "skills/zenflow-brainstormer"
+    },
+    {
+      "id": "zenflow-codebase-explorer",
+      "source": "skills/zenflow-codebase-explorer"
+    },
+    {
+      "id": "zenflow-fixer",
+      "source": "skills/zenflow-fixer"
+    },
+    {
+      "id": "zenflow-implementer",
+      "source": "skills/zenflow-implementer"
+    },
+    {
+      "id": "zenflow-plan-designer",
+      "source": "skills/zenflow-plan-designer"
+    },
+    {
+      "id": "zenflow-plan-orchestrator",
+      "source": "skills/zenflow-plan-orchestrator"
+    },
+    {
+      "id": "zenflow-planner",
+      "source": "skills/zenflow-planner"
+    },
+    {
+      "id": "zenflow-researcher",
+      "source": "skills/zenflow-researcher"
+    },
+    {
+      "id": "zenflow-review-orchestrator",
+      "source": "skills/zenflow-review-orchestrator"
+    },
+    {
+      "id": "zenflow-review-worker",
+      "source": "skills/zenflow-review-worker"
+    }
+  ],
+  "commands": [
+    {
+      "id": "orc-sync",
+      "source": "commands/orc-sync.md"
+    },
+    {
+      "id": "orc-setup",
+      "source": "commands/orc-setup.md"
+    },
+    {
+      "id": "orc-doctor",
+      "source": "commands/orc-doctor.md"
+    },
+    {
+      "id": "orc-validate",
+      "source": "commands/orc-validate.md"
+    },
+    {
+      "id": "orc-audit",
+      "source": "commands/orc-audit.md"
+    },
+    {
+      "id": "orc-port",
+      "source": "commands/orc-port.md"
+    }
+  ],
+  "hooks": []
+}

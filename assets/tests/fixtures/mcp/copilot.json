@@ -1,0 +1,23 @@
+{
+    "mcpServers": {
+        "serena": {
+            "tools": ["*"],
+            "type": "local",
+            "command": "uvx",
+            "args": [
+                "--from",
+                "git+https://github.com/w159/serena",
+                "serena",
+                "start-mcp-server",
+                "--context",
+                "ide-assistant"
+            ]
+        },
+        "context7": {
+            "tools": ["*"],
+            "type": "local",
+            "command": "npx",
+            "args": ["-y", "@upstash/context7-mcp@latest"]
+        }
+    }
+}

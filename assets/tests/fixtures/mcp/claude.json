@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/specification/main/schema/mcp.schema.json",
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ],
+      "description": "Context7 documentation lookup"
+    },
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "pi"
+      ],
+      "description": "Serena code intelligence"
+    },
+    "claude-mem": {
+      "command": "/path/to/node",
+      "args": [
+        "/path/to/mcp-server.cjs"
+      ],
+      "description": "Claude-mem persistent memory"
+    }
+  },
+  "settings": {
+    "toolPrefix": "none"
+  }
+}

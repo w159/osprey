@@ -1,0 +1,42 @@
+[mcp_servers.context7]
+args = [
+    "-y",
+    "@upstash/context7-mcp@1.0.31",
+]
+command = "npx"
+
+[mcp_servers.context7.tools.resolve-library-id]
+approval_mode = "approve"
+
+[mcp_servers.context7.tools.get-library-docs]
+approval_mode = "approve"
+
+[mcp_servers.serena]
+args = [
+    "--from",
+    "git+https://github.com/w159/serena",
+    "serena",
+    "start-mcp-server",
+    "--context",
+    "codex",
+]
+command = "uvx"
+required = false
+startup_timeout_sec = 60
+tool_timeout_sec = 120
+
+[mcp_servers.serena.tools.write_memory]
+approval_mode = "approve"
+
+[mcp_servers.openaiDeveloperDocs]
+required = false
+startup_timeout_sec = 60
+transport = "streamable_http"
+url = "https://developers.openai.com/mcp"
+
+[mcp_servers.stitch]
+transport = "streamable_http"
+url = "https://stitch.googleapis.com/mcp"
+
+[mcp_servers.stitch.http_headers]
+X-Goog-Api-Key = "api-key"
