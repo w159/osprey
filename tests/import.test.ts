@@ -323,6 +323,84 @@ describe("runImport migration", () => {
     expect(report.problems.filter((p) => p.severity === "error")).toHaveLength(0);
   });
 
+  it("imports plugin + marketplace state from a real live plugins dir", () => {
+    const { home, ws } = makeMigrationFixture();
+    const liveP = path.join(home, ".claude", "plugins");
+    fs.mkdirSync(liveP, { recursive: true });
+    fs.writeFileSync(
+      path.join(liveP, "installed_plugins.json"),
+      JSON.stringify({
+        version: 2,
+        plugins: { "superpowers@obra": [{ scope: "user", version: "1.0.0" }] },
+      }),
+    );
+    fs.writeFileSync(
+      path.join(liveP, "known_marketplaces.json"),
+      JSON.stringify({ obra: { source: { source: "github", repo: "obra/superpowers" } } }),
+    );
+    fs.writeFileSync(path.join(liveP, "config.json"), JSON.stringify({ enabledPlugins: {} }));
+    // workspace already tracks a different marketplace + plugin
+    const wsP = path.join(ws.root, "assets", "plugins");
+    fs.mkdirSync(wsP, { recursive: true });
+    fs.writeFileSync(
+      path.join(wsP, "installed_plugins.json"),
+      JSON.stringify({ version: 2, plugins: { "context-mode@context-mode": [{ scope: "user" }] } }),
+    );
+    fs.writeFileSync(
+      path.join(wsP, "known_marketplaces.json"),
+      JSON.stringify({ "context-mode": { source: { source: "github", repo: "mksglu/claude-context-mode" } } }),
+    );
+
+    // dry-run: reported, nothing written
+    const dry = runImport(ws, { apply: false, activate: false, fromWorkspaces: [], homeOverride: home });
+    expect(dry.plugins).toMatchObject({
+      linked: false,
+      newPlugins: ["superpowers@obra"],
+      newMarketplaces: ["obra"],
+    });
+    expect(JSON.parse(fs.readFileSync(path.join(wsP, "installed_plugins.json"), "utf-8")).plugins)
+      .not.toHaveProperty("superpowers@obra");
+
+    // apply: add-only union written into the workspace, config.json copied
+    const report = runImport(ws, { apply: true, activate: false, fromWorkspaces: [], homeOverride: home });
+    expect(report.plugins!.installed).toEqual(["context-mode@context-mode", "superpowers@obra"]);
+    expect(report.plugins!.marketplaces).toEqual(["context-mode", "obra"]);
+    const written = JSON.parse(fs.readFileSync(path.join(wsP, "installed_plugins.json"), "utf-8"));
+    expect(Object.keys(written.plugins).sort()).toEqual(["context-mode@context-mode", "superpowers@obra"]);
+    const markets = JSON.parse(fs.readFileSync(path.join(wsP, "known_marketplaces.json"), "utf-8"));
+    expect(Object.keys(markets).sort()).toEqual(["context-mode", "obra"]);
+    expect(fs.existsSync(path.join(wsP, "config.json"))).toBe(true);
+
+    // idempotent: nothing new on the second run
+    const again = runImport(ws, { apply: true, activate: false, fromWorkspaces: [], homeOverride: home });
+    expect(again.plugins!.newPlugins).toHaveLength(0);
+    expect(again.plugins!.newMarketplaces).toHaveLength(0);
+  });
+
+  it("reports linked plugin state without copying when plugins dir already points into the workspace", () => {
+    const { home, ws } = makeMigrationFixture();
+    const wsP = path.join(ws.root, "assets", "plugins");
+    fs.mkdirSync(wsP, { recursive: true });
+    fs.writeFileSync(
+      path.join(wsP, "installed_plugins.json"),
+      JSON.stringify({ version: 2, plugins: { "superpowers@obra": [{ scope: "user" }] } }),
+    );
+    fs.writeFileSync(
+      path.join(wsP, "known_marketplaces.json"),
+      JSON.stringify({ obra: { source: { source: "github", repo: "obra/superpowers" } } }),
+    );
+    fs.symlinkSync(wsP, path.join(home, ".claude", "plugins"));
+
+    const report = runImport(ws, { apply: true, activate: false, fromWorkspaces: [], homeOverride: home });
+    expect(report.plugins).toMatchObject({
+      linked: true,
+      installed: ["superpowers@obra"],
+      marketplaces: ["obra"],
+      newPlugins: [],
+      newMarketplaces: [],
+    });
+  });
+
   it("conflicting library copy is kept and reported", () => {
     const { home, ws, old } = makeMigrationFixture();
     // pre-existing DIFFERENT library copy of legacy-skill

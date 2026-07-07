@@ -1,5 +1,40 @@
 {
   "mcpServers": {
+    "azure/aks-mcp": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "run",
+        "-i",
+        "--rm",
+        "ghcr.io/azure/aks-mcp:latest",
+        "-e",
+        "AZURE_TENANT_ID",
+        "-e",
+        "AZURE_CLIENT_ID",
+        "-e",
+        "AZURE_CLIENT_SECRET",
+        "-e",
+        "AZURE_FEDERATED_TOKEN_FILE",
+        "-e",
+        "AZURE_SUBSCRIPTION_ID",
+        "-e",
+        "AZURE_MANAGED_IDENTITY",
+        "ghcr.io/azure/aks-mcp:latest",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "AZURE_TENANT_ID": "${input:azure_tenant_id}",
+        "AZURE_CLIENT_ID": "${input:azure_client_id}",
+        "AZURE_CLIENT_SECRET": "${input:azure_client_secret}",
+        "AZURE_FEDERATED_TOKEN_FILE": "${input:azure_federated_token_file}",
+        "AZURE_SUBSCRIPTION_ID": "${input:azure_subscription_id}",
+        "AZURE_MANAGED_IDENTITY": "${input:azure_managed_identity}"
+      }
+    },
     "claude-mem": {
       "command": "node",
       "args": [
@@ -8,6 +43,34 @@
     },
     "clippy": {
       "url": "http://127.0.0.1:6015/mcp"
+    },
+    "cognitionai/deepwiki": {
+      "url": "https://mcp.deepwiki.com/sse"
+    },
+    "com.microsoft/azure": {
+      "command": "dnx",
+      "args": [
+        "Azure.Mcp@3.0.0-beta.6",
+        "--yes",
+        "--",
+        "server",
+        "start"
+      ]
+    },
+    "com.microsoft/sentinel-data-exploration": {
+      "url": "https://sentinel.microsoft.com/mcp/data-exploration"
+    },
+    "io.github.getsentry/sentry-mcp": {
+      "command": "npx",
+      "args": [
+        "@sentry/mcp-server@0.25.0"
+      ],
+      "env": {
+        "SENTRY_ACCESS_TOKEN": "${input:SENTRY_ACCESS_TOKEN}"
+      }
+    },
+    "io.github.microsoft/EnterpriseMCP": {
+      "url": "https://mcp.svc.cloud.microsoft/enterprise"
     },
     "magic": {
       "command": "npx",
@@ -25,6 +88,23 @@
         "mcp-remote",
         "https://learn.microsoft.com/api/mcp"
       ]
+    },
+    "microsoft/clarity-mcp-server": {
+      "command": "npx",
+      "args": [
+        "@microsoft/clarity-mcp-server@latest",
+        "--clarity_api_token",
+        "${input:clarity_api_token}"
+      ]
+    },
+    "microsoft/markitdown": {
+      "command": "uvx",
+      "args": [
+        "markitdown-mcp@0.0.1a4"
+      ]
+    },
+    "microsoftdocs/mcp": {
+      "url": "https://learn.microsoft.com/api/mcp"
     },
     "plaid": {
       "command": "uvx",
