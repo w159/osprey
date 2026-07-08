@@ -20,10 +20,10 @@ import type { Workspace } from "./workspace.js";
 import { entrySource } from "./workspace.js";
 import { getTarget } from "./targets.js";
 import { syncSelective, syncWholesale } from "./links.js";
-import { agentFileName, renderAgentFile } from "./render.js";
+import { agentFileName, renderAgentFile, looksLikeOspreyRender } from "./render.js";
 import { loadCanonicalMcp, syncMcpToTarget, writeWithBackup } from "./mcp.js";
 import { parse as parseJsonc } from "jsonc-parser";
-import { loadState, saveState, recordDeployment, safeToRemove, sha256 } from "./state.js";
+import { loadState, saveState, recordDeployment, sha256, deploymentExists } from "./state.js";
 
 export interface SyncOptions {
   apply: boolean;
@@ -56,6 +56,7 @@ export function syncTarget(ws: Workspace, reg: Registry, targetId: TargetId, opt
     if (opts.apply) {
       for (const e of plan.toAdd) {
         recordDeployment(state, {
+          home: target.home,
           target: targetId,
           cls,
           id: e.id,
@@ -65,6 +66,19 @@ export function syncTarget(ws: Workspace, reg: Registry, targetId: TargetId, opt
           syncedAt: new Date().toISOString(),
         });
       }
+      // Garbage-collect state records for ids no longer in the active set
+      // whose file is already gone (either just unlinked by plan.toRemove
+      // above, or gone before this sync ever ran — e.g. externally swept, or
+      // deactivated back when this cleanup didn't exist yet). Without this,
+      // a deactivated skill/agent's stale record lives in state.json forever
+      // and `osprey doctor` reports a phantom missing_deployment for content
+      // that was never supposed to be there — it must never be resurrected
+      // just because a record for it still exists (see deploymentExists).
+      const desiredIds = new Set(entries.map(({ entry }) => path.basename(entry.source)));
+      state.deployments = state.deployments.filter((d) => {
+        if (!(d.home === target.home && d.target === targetId && d.cls === cls)) return true;
+        return desiredIds.has(d.id) || deploymentExists(d.path);
+      });
     }
   }
 
@@ -97,6 +111,7 @@ export function syncTarget(ws: Workspace, reg: Registry, targetId: TargetId, opt
       }
       if (opts.apply) {
         recordDeployment(state, {
+          home: target.home,
           target: targetId,
           cls: "agents",
           id: entry.id,
@@ -107,17 +122,62 @@ export function syncTarget(ws: Workspace, reg: Registry, targetId: TargetId, opt
         });
       }
     }
-    // prune renders we previously wrote that are no longer active
-    for (const dep of state.deployments.filter(
-      (d) => d.target === targetId && d.cls === "agents" && d.mode === "render",
-    )) {
-      if (!desired.has(dep.path) && safeToRemove(dep)) {
-        actions.push({ kind: "unlink", target: dep.path, detail: "stale rendered agent" });
+    // Converge outDir to exactly the desired set. Scan the real directory
+    // rather than only state.deployments: a file whose id is not in `desired`
+    // is an orphan BY DEFINITION, so a matching state.json record — proof
+    // osprey wrote this exact path — is enough to prune it outright. The
+    // record's content hash is irrelevant here: safeToRemove()'s hash-edit
+    // safety exists to protect a still-ACTIVE render a user hand-edited (an
+    // active id never reaches this loop at all, see `desired.has` above), not
+    // to spare an orphan just because someone (or a template change) touched
+    // its bytes before it was deactivated. An UNTRACKED file — no state
+    // record at all — is pruned only if it carries this format's ownership
+    // marker (or, for codex only, the legacy pre-marker structural
+    // signature) via looksLikeOspreyRender, so a genuine user-authored file
+    // in the same dir is never touched either way.
+    if (fs.existsSync(outDir)) {
+      for (const fileName of fs.readdirSync(outDir)) {
+        const filePath = path.join(outDir, fileName);
+        if (desired.has(filePath)) continue;
+        const dep = state.deployments.find(
+          (d) =>
+            d.path === filePath && d.home === target.home && d.target === targetId && d.cls === "agents" && d.mode === "render",
+        );
+        let prunable: boolean;
+        if (dep) {
+          prunable = true;
+        } else {
+          let content: string;
+          try {
+            content = fs.readFileSync(filePath, "utf-8");
+          } catch {
+            continue; // not a regular readable file (e.g. a subdirectory) — leave it
+          }
+          prunable = looksLikeOspreyRender(content, target.agentFormat);
+        }
+        if (!prunable) continue;
+        actions.push({
+          kind: "unlink",
+          target: filePath,
+          detail: dep ? "stale rendered agent" : "orphaned rendered agent (untracked legacy render)",
+        });
         if (opts.apply) {
-          fs.rmSync(dep.path);
-          state.deployments = state.deployments.filter((d) => d !== dep);
+          fs.rmSync(filePath);
+          state.deployments = state.deployments.filter((d) => d.path !== filePath);
         }
       }
+    }
+    // Garbage-collect records for renders no longer desired whose file is
+    // ALREADY gone (the loop above only visits filenames the live directory
+    // listing still contains, so a render swept — or deactivated — before
+    // this cleanup existed is never visited there and would otherwise rot in
+    // state.json forever, tripping `osprey doctor`'s missing_deployment
+    // check for content that isn't supposed to exist anymore).
+    if (opts.apply) {
+      state.deployments = state.deployments.filter((d) => {
+        if (!(d.home === target.home && d.target === targetId && d.cls === "agents" && d.mode === "render")) return true;
+        return desired.has(d.path) || deploymentExists(d.path);
+      });
     }
   }
 

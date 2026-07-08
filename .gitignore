@@ -146,6 +146,31 @@ firebase-adminsdk*.json
 !assets/context-mode/
 !assets/context-mode/.gitkeep
 
+# docs/: atlas-managed single source of truth - root docs plus curated subtrees only.
+# Not a blanket allow: docs/** would try to track vendored doc clones with nested
+# .git dirs. Each subtree is allowlisted individually; docs/.run/ (ephemeral
+# orchestration scratch) is re-excluded in section 4 below.
+!docs/
+!docs/*.md
+!docs/architecture/
+!docs/architecture/**
+!docs/features/
+!docs/features/**
+!docs/specs/
+!docs/specs/**
+!docs/audits/
+!docs/audits/**
+!docs/lessons/
+!docs/lessons/**
+!docs/wiki/
+!docs/wiki/**
+!docs/plans/
+!docs/plans/**
+!docs/evidence/
+!docs/evidence/**
+!docs/reference_files/
+!docs/reference_files/**
+
 # ---------------------------------------------------------------------------
 # 4. Re-exclusions (MUST come after the allowlist - later rules win)
 # ---------------------------------------------------------------------------
@@ -163,6 +188,9 @@ firebase-adminsdk*.json
 **/.pytest_cache/
 **/.mypy_cache/
 **/.ruff_cache/
+
+# docs/ ephemeral orchestration scratch (STATE.md, findings.json, work-log.md) - never tracked
+docs/.run/
 
 # osprey local runtime state (regenerated per machine)
 assets/state.db

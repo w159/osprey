@@ -1,0 +1,114 @@
+=== Independent verification: codex/copilot subagent rendering ===
+Date: 2026-07-07 (America/New_York)
+Verifier: atlas:verifier (fresh context, adversarial)
+Repo: /Users/jerry/MEGA/Projects/Agentic/osprey  (HEAD=1c9e0c0)
+
+--- Command 1: build ---
+$ npm run build
+(exit 0, tsc -p tsconfig.json — no output, no errors)
+
+--- Command 2: independent verification script (NOT the implementer's test) ---
+Script drives the REAL workspace (assets/agents + registry/active.json, 76
+active agents) through the compiled dist/core/sync.js syncTarget() function,
+using the homeOverride test hook to point at a freshly created, never-synced
+sandbox home (mkdtemp), never touching the real ~/.codex or ~/.copilot.
+
+Script: (scratchpad copy) verify.mjs, run via: node verify.mjs
+
+ACTIVE AGENT COUNT (registry/active.json): 76
+SANDBOX HOME: /var/folders/t4/3yydl26s5mqb99t84qw3_wrm0000gn/T/osprey-verify-home-ssqIRj
+Pre-existing .osprey/state.json in sandbox? false
+Repo .osprey/state.json exists (real repo state, separate from sandbox home): true
+
+=== RUN 1: codex apply (fresh home) ===
+codex plan1 total actions: 350 | render-write actions: 76
+codex plan1 problems: []
+
+=== RUN 1: copilot apply (fresh home) ===
+copilot plan1 total actions: 349 | render-write actions: 76
+copilot plan1 problems: []
+
+FILES ON DISK codex agents dir: /var/folders/t4/3yydl26s5mqb99t84qw3_wrm0000gn/T/osprey-verify-home-ssqIRj/.codex/agents count= 76
+FILES ON DISK copilot agents dir: /var/folders/t4/3yydl26s5mqb99t84qw3_wrm0000gn/T/osprey-verify-home-ssqIRj/.copilot/agents count= 76
+
+Sample agent id: Thinking-Beast-Mode
+codex file sample name: Thinking-Beast-Mode.toml
+copilot file sample name: Thinking-Beast-Mode.agent.md
+
+--- codex sample file head (Thinking-Beast-Mode.toml) ---
+name = "Thinking_Beast_Mode"
+description = "A transcendent coding agent with quantum cognitive architecture, adversarial intelligence, and unrestricted creative freedom."
+model_reasoning_effort = "medium"
+sandbox_mode = "workspace-write"
+developer_instructions = """
+
+You are an agent - please keep going until the user’s query is completely resolved, before ending your turn and yielding back to the user.
+
+
+--- copilot sample file head (Thinking-Beast-Mode.agent.md) ---
+---
+name: Thinking Beast Mode
+description: A transcendent coding agent with quantum cognitive architecture, adversarial intelligence, and unrestricted creative freedom.
+---
+
+You are an agent - please keep going until the user’s query is completely resolved, before ending your turn and yielding back to the user.
+
+Your thinking should be thorough and so it's fine if it's very long. However, avoid unnecessary repetition and verbosity. You should be concise, but thorough.
+
+Active agent ids missing from codex render dir: 0 []
+Active agent ids missing from copilot render dir: 0 []
+Extra files in codex dir not in active set: 0
+Extra files in copilot dir not in active set: 0
+
+=== RUN 2: codex apply again (idempotency check) ===
+codex plan2 total actions: 1 | write actions: 0
+
+=== RUN 2: copilot apply again (idempotency check) ===
+copilot plan2 total actions: 1 | write actions: 0
+
+SANDBOX HOME (for manual inspection if needed): /var/folders/t4/3yydl26s5mqb99t84qw3_wrm0000gn/T/osprey-verify-home-ssqIRj
+REAL ~/.codex untouched? path used was sandbox, not /Users/jerry
+
+codex plan2 remaining action (non-write): [{"kind":"merge-mcp","target":"/var/folders/t4/3yydl26s5mqb99t84qw3_wrm0000gn/T/osprey-verify-home-ssqIRj/.codex/config.toml","detail":"+0 added, 17 canonical existing, 0 user servers preserved"}]
+copilot plan2 remaining action (non-write): [{"kind":"merge-mcp","target":"/var/folders/t4/3yydl26s5mqb99t84qw3_wrm0000gn/T/osprey-verify-home-ssqIRj/.copilot/mcp-config.json","detail":"+0 added, 17 canonical existing, 0 user servers preserved"}]
+
+--- Command 3: real ~/.codex and ~/.copilot untouched check ---
+$ ls -la ~/.codex/agents | head -3   (mtime unchanged by this run)
+total 1784
+drwxr-xr-x@ 87 jerry  staff   2784 Jul  3 02:16 .
+drwx------  69 jerry  staff   2208 Jul  7 16:37 ..
+$ ls -la ~/.copilot/agents | head -3 (mtime unchanged by this run)
+total 1776
+drwxr-xr-x@ 87 jerry  staff   2784 Jul  3 02:16 .
+drwxr-xr-x@ 34 jerry  staff   1088 Jul  7 16:37 ..
+
+--- Command 4: npm test (real suite, not cherry-picked) ---
+$ npm test
+
+ ✓ tests/mcp.test.ts (14 tests) 5ms
+ ✓ tests/sync.test.ts (19 tests) 84ms
+ ✓ tests/import.test.ts (15 tests) 95ms
+
+ Test Files  3 passed (3)
+      Tests  48 passed (48)
+   Start at  17:33:34
+   Duration  309ms (transform 109ms, setup 0ms, collect 196ms, tests 184ms, environment 0ms, prepare 94ms)
+
+
+--- Notes ---
+1. Codex render markers observed: name/description/model_reasoning_effort/
+   sandbox_mode + developer_instructions = """ (TOML triple-quoted body) in
+   Thinking-Beast-Mode.toml — matches renderCodexAgent() in src/core/render.ts.
+2. Copilot render markers observed: --- frontmatter with name/description ---
+   in Thinking-Beast-Mode.agent.md — matches renderCopilotAgent().
+3. Coverage check was exact-set, not just count: diffed the 76 active agent
+   ids from registry/active.json against the basenames actually written to
+   disk for both codex (*.toml) and copilot (*.agent.md) — 0 missing, 0 extra
+   in both directions.
+4. Idempotency: re-running apply against the SAME sandbox home a second time
+   produced 0 write actions for both targets in run 2 (the only leftover
+   action in each was an unrelated merge-mcp status line, '+0 added, 17
+   canonical existing' — not a render action). This is the exact mechanism
+   that would make a re-run on an already-synced home look like 'nothing to
+   render' and produce a false-positive regression report if the tester
+   forgot they'd already synced that home once before.
