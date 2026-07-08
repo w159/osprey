@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { syncSelective, syncWholesale } from "../src/core/links.js";
 import { syncTarget } from "../src/core/sync.js";
+import { syncCommand } from "../src/commands/sync.js";
 import { runDoctor } from "../src/core/doctor.js";
 import { parseAgentMd, renderCodexAgent, renderCopilotAgent } from "../src/core/render.js";
 import { loadState } from "../src/core/state.js";
@@ -536,6 +537,81 @@ describe("syncTarget end-to-end (claude, sandbox home)", () => {
 
     const problems = runDoctor(ws, deactivated, home);
     expect(problems.some((p) => p.code === "missing_deployment")).toBe(false);
+  });
+});
+
+describe("syncCommand --target filter", () => {
+  function makeMultiTargetWorkspace() {
+    const built = makeWorkspace();
+    built.ws.config.targets = {
+      claude: { enabled: true, mode: "symlink" },
+      codex: { enabled: true, mode: "symlink" },
+      copilot: { enabled: true, mode: "symlink" },
+    };
+    return built;
+  }
+
+  it("with no --target, syncs every enabled target", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const code = syncCommand(ws, { apply: true, homeOverride: home });
+    expect(code).toBe(0);
+    expect(fs.existsSync(path.join(home, ".claude"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".copilot"))).toBe(true);
+  });
+
+  it("a single --target syncs only that target", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const code = syncCommand(ws, { apply: true, target: ["codex"], homeOverride: home });
+    expect(code).toBe(0);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".claude"))).toBe(false);
+    expect(fs.existsSync(path.join(home, ".copilot"))).toBe(false);
+  });
+
+  it("multiple --target ids sync exactly those targets, not just the last one", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const code = syncCommand(ws, {
+      apply: true,
+      target: ["codex", "copilot"],
+      homeOverride: home,
+    });
+    expect(code).toBe(0);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".copilot"))).toBe(true);
+    // claude was never requested — must stay untouched
+    expect(fs.existsSync(path.join(home, ".claude"))).toBe(false);
+  });
+
+  it("an unknown target id is rejected with a clear error instead of being silently dropped", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((msg: string) => {
+      errors.push(msg);
+    });
+    const code = syncCommand(ws, {
+      apply: true,
+      target: ["codex", "typo-target"],
+      homeOverride: home,
+    });
+    spy.mockRestore();
+    expect(code).toBe(1);
+    expect(errors.some((m) => m.includes("typo-target"))).toBe(true);
+    // nothing should have been synced when the target set is invalid
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(false);
+  });
+
+  it("a target not enabled in osprey.json is rejected even though it's a known agent id", () => {
+    const { ws, home } = makeWorkspace(); // only claude is enabled here
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((msg: string) => {
+      errors.push(msg);
+    });
+    const code = syncCommand(ws, { apply: true, target: ["codex"], homeOverride: home });
+    spy.mockRestore();
+    expect(code).toBe(1);
+    expect(errors.some((m) => m.includes("codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(false);
   });
 });
 

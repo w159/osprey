@@ -77,7 +77,7 @@ From then on:
 | `osprey list [class]` | Library vs active view for agents/skills/commands/hooks |
 | `osprey add <class> <id>` | Activate a library asset |
 | `osprey remove <class> <id>` | Deactivate (library keeps the source) |
-| `osprey sync [--apply] [--target <id>]` | Project active set into agent homes (dry-run by default) |
+| `osprey sync [--apply] [--target <id...>]` | Project active set into agent homes (dry-run by default) |
 | `osprey doctor [--json]` | Read-only health check: registry, symlinks (including legacy links into old workspaces), MCP configs, cruft |
 | `osprey update` | Merge public-repo improvements into your private mirror |
 

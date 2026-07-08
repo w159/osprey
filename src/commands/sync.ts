@@ -1,8 +1,8 @@
-// `osprey sync [--apply] [--target <id>]` — dry-run by default, like the
+// `osprey sync [--apply] [--target <id...>]` — dry-run by default, like the
 // reference setup.py. Prints a per-target plan; only mutates with --apply.
 
 import pc from "picocolors";
-import type { SyncPlan, TargetId } from "../types.js";
+import { KNOWN_TARGETS, type SyncPlan, type TargetId } from "../types.js";
 import type { Workspace } from "../core/workspace.js";
 import { loadRegistry } from "../core/workspace.js";
 import { syncAll, syncTarget, enabledTargets } from "../core/sync.js";
@@ -46,7 +46,10 @@ export function printPlans(plans: SyncPlan[], applied: boolean): void {
 
 export function syncCommand(
   ws: Workspace,
-  opts: { apply?: boolean; target?: string },
+  // `homeOverride` is not CLI-exposed — it exists so tests can exercise this
+  // function's target-filter/validation logic without writing into real
+  // agent homes (see core/sync.ts SyncOptions).
+  opts: { apply?: boolean; target?: string[]; homeOverride?: string },
 ): number {
   const reg = loadRegistry(ws);
   const enabled = enabledTargets(ws);
@@ -55,14 +58,24 @@ export function syncCommand(
     return 1;
   }
   let plans: SyncPlan[];
-  if (opts.target) {
-    if (!enabled.includes(opts.target as TargetId)) {
-      console.error(`target '${opts.target}' is not enabled in osprey.json (enabled: ${enabled.join(", ")})`);
+  if (opts.target?.length) {
+    const unknown = opts.target.filter((t) => !KNOWN_TARGETS.includes(t as TargetId));
+    if (unknown.length) {
+      console.error(`unknown target(s): ${unknown.join(", ")} (known: ${KNOWN_TARGETS.join(", ")})`);
       return 1;
     }
-    plans = [syncTarget(ws, reg, opts.target as TargetId, { apply: Boolean(opts.apply) })];
+    const notEnabled = opts.target.filter((t) => !enabled.includes(t as TargetId));
+    if (notEnabled.length) {
+      console.error(
+        `target(s) not enabled in osprey.json: ${notEnabled.join(", ")} (enabled: ${enabled.join(", ")})`,
+      );
+      return 1;
+    }
+    plans = (opts.target as TargetId[]).map((id) =>
+      syncTarget(ws, reg, id, { apply: Boolean(opts.apply), homeOverride: opts.homeOverride }),
+    );
   } else {
-    plans = syncAll(ws, reg, { apply: Boolean(opts.apply) });
+    plans = syncAll(ws, reg, { apply: Boolean(opts.apply), homeOverride: opts.homeOverride });
   }
   printPlans(plans, Boolean(opts.apply));
 

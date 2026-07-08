@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // osprey — one source of truth for your coding agents.
 
-import path from "node:path";
 import { Command } from "commander";
 import pc from "picocolors";
 import { findWorkspaceRoot, loadWorkspace, type Workspace } from "./core/workspace.js";
@@ -47,7 +46,7 @@ program
   .command("sync")
   .description("project the active asset set into every enabled agent home (dry-run by default)")
   .option("--apply", "actually make changes (default is a dry-run plan)")
-  .option("--target <id>", "sync a single agent (claude|codex|copilot|opencode|pi|vscode)")
+  .option("--target <id...>", "sync specific agent(s) (claude|codex|copilot|opencode|pi|vscode)")
   .action((opts) => {
     process.exitCode = syncCommand(requireWorkspace(), opts);
   });
