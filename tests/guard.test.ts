@@ -96,3 +96,67 @@ describe("managedPrefixes", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
+
+import { execFileSync } from "node:child_process";
+import { writeGuardScript } from "../src/core/guard.js";
+
+function runGuard(scriptPath: string, manifestPath: string, input: object): number {
+  try {
+    execFileSync("sh", [scriptPath], {
+      input: JSON.stringify(input),
+      env: { ...process.env, OSPREY_MANAGED_PATHS: manifestPath, HOME: process.env.HOME ?? "" },
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    return 0;
+  } catch (e: any) {
+    return e.status ?? 1;
+  }
+}
+
+describe("guard shell script", () => {
+  it("denies an Edit under a managed prefix and allows one outside it", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "osprey-gs-"));
+    const home = path.join(tmp, "home");
+    const scriptPath = writeGuardScript(home);
+    const manifest = path.join(tmp, "managed-paths");
+    const managedDir = path.join(home, ".claude", "skills");
+    fs.writeFileSync(manifest, managedDir + "\n");
+
+    // under prefix -> deny (exit 2)
+    expect(
+      runGuard(scriptPath, manifest, {
+        tool_name: "Edit",
+        tool_input: { file_path: path.join(managedDir, "foo", "SKILL.md") },
+      }),
+    ).toBe(2);
+
+    // outside prefix -> allow (exit 0)
+    expect(
+      runGuard(scriptPath, manifest, {
+        tool_name: "Edit",
+        tool_input: { file_path: path.join(tmp, "project", "app.ts") },
+      }),
+    ).toBe(0);
+
+    // non-edit tool -> allow
+    expect(
+      runGuard(scriptPath, manifest, {
+        tool_name: "Read",
+        tool_input: { file_path: path.join(managedDir, "foo", "SKILL.md") },
+      }),
+    ).toBe(0);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("fails open when the manifest is missing", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "osprey-gs-"));
+    const scriptPath = writeGuardScript(path.join(tmp, "home"));
+    expect(
+      runGuard(scriptPath, path.join(tmp, "does-not-exist"), {
+        tool_name: "Edit",
+        tool_input: { file_path: "/anything" },
+      }),
+    ).toBe(0);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+});

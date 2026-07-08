@@ -55,3 +55,56 @@ export function writeManagedManifest(ws: Workspace, homeOverride?: string): stri
   fs.writeFileSync(p, managedPrefixes(ws, homeOverride).join("\n") + "\n", "utf-8");
   return p;
 }
+
+/**
+ * The PreToolUse guard hook, POSIX sh. Reads the tool-call JSON on stdin; if the
+ * tool is a file mutation whose target sits at or under a managed prefix, it
+ * blocks with exit code 2 (Claude PreToolUse "deny", stderr shown to the model).
+ * Fails OPEN (exit 0) on a missing manifest, a non-mutating tool, or a path it
+ * cannot extract, so it can never lock an agent out of editing. It never runs
+ * node: the manifest is a static file. JSON is scraped with sed, matching the
+ * repo's existing hook precedent; pathological escaped-quote paths fall through
+ * to fail-open, which is acceptable for a guardrail.
+ */
+export const GUARD_SCRIPT = `#!/bin/sh
+# osprey guard - PreToolUse hook (deployed by \`osprey sync --apply\`). Do not edit.
+MANIFEST="\${OSPREY_MANAGED_PATHS:-$HOME/.osprey/managed-paths}"
+[ -f "$MANIFEST" ] || exit 0
+
+INPUT="$(cat)"
+
+TOOL="$(printf '%s' "$INPUT" | sed -n 's/.*"tool_name"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p' | head -1)"
+case "$TOOL" in
+  Edit|Write|MultiEdit|NotebookEdit) ;;
+  *) exit 0 ;;
+esac
+
+FP="$(printf '%s' "$INPUT" | sed -n 's/.*"file_path"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p' | head -1)"
+[ -n "$FP" ] || FP="$(printf '%s' "$INPUT" | sed -n 's/.*"notebook_path"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p' | head -1)"
+[ -n "$FP" ] || exit 0
+
+while IFS= read -r PREFIX; do
+  [ -n "$PREFIX" ] || continue
+  case "$FP" in
+    "$PREFIX"|"$PREFIX"/*)
+      echo "osprey guard: $FP is managed by osprey - do not edit it directly." >&2
+      echo "Edit it in your osprey workspace, then run: osprey sync --apply" >&2
+      echo "To activate a library asset: osprey add <class> <id> && osprey sync --apply" >&2
+      exit 2
+      ;;
+  esac
+done < "$MANIFEST"
+
+exit 0
+`;
+
+export function writeGuardScript(homeOverride?: string): string {
+  const p = guardScriptPath(homeOverride);
+  fs.mkdirSync(runtimeDir(homeOverride), { recursive: true });
+  const existing = fs.existsSync(p) ? fs.readFileSync(p, "utf-8") : "";
+  if (existing !== GUARD_SCRIPT) {
+    fs.writeFileSync(p, GUARD_SCRIPT, "utf-8");
+    fs.chmodSync(p, 0o755);
+  }
+  return p;
+}
