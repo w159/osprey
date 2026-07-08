@@ -1,0 +1,189 @@
+osprey plugin/marketplace import — independent verification
+Verifier: atlas:verifier (fresh, adversarial, no prior context trusted)
+Date: 2026-07-07 17:12 EDT
+Repo: /Users/jerry/MEGA/Projects/Agentic/osprey
+HEAD at verification time: 1c9e0c0 "refactor: standardize formatting and improve readability in render and targets modules"
+
+================================================================================
+1. IS THERE A REAL, INVOKABLE CLI?
+================================================================================
+
+$ command -v osprey
+/Users/jerry/.local/bin/osprey
+exit:0
+
+$ ls -la /Users/jerry/.local/bin/osprey
+lrwxr-xr-x@ 1 jerry  staff  42 Jul  7 07:08 /Users/jerry/.local/bin/osprey -> ../lib/node_modules/osprey-cli/dist/cli.js
+$ readlink -f /Users/jerry/.local/bin/osprey
+/Users/jerry/MEGA/Projects/Agentic/osprey/dist/cli.js
+
+Confirmed: the globally-resolved `osprey` binary is a real symlink chain
+terminating at THIS repo's dist/cli.js (built from package.json "bin":
+{"osprey": "dist/cli.js"}). Not a stale/different install.
+
+$ npm run build
+> osprey-cli@0.1.0 build
+> tsc -p tsconfig.json
+(exit 0, no errors)
+
+$ osprey --version
+0.1.0
+
+$ osprey --help
+Usage: osprey [options] [command]
+
+Maintain skills, subagents, commands, MCP servers, and hooks across all your
+coding agents from one private repo.
+
+Commands:
+  init                 interactive setup: detect agents, choose targets, seed the registry
+  sync [options]       project the active asset set into every enabled agent home (dry-run by default)
+  status               detected agents, managed targets, and active asset counts
+  doctor [options]     read-only health check: registry, symlinks, MCP configs, cruft
+  list [class]         show library vs active assets
+  add <class> <id>     activate a library asset (adds it to the registry)
+  remove <class> <id>  deactivate an asset (keeps it in the library)
+  import [options]     pull existing setups INTO the workspace: live agent configs (MCP, skills, agents, commands) and legacy workspaces
+  update               pull improvements from the public osprey repo (upstream remote) into your private fork
+  help [command]       display help for command
+
+$ osprey import --help
+Usage: osprey import [options]
+Options:
+  --apply           actually import (default is a dry-run report)
+  --from <dir...>   additional source workspace(s) to ingest
+  --no-activate     import into the library only; do not mark live assets active
+  --target <id...>  only import from these agents
+  --prefer <side>   conflict resolution: ours (keep library, default) or theirs
+  -h, --help        display help for command
+
+VERDICT for item 1: CLI is real, built, globally installed via symlink, and
+invokable with working --help/--version/subcommands.
+
+================================================================================
+2. CODE PATH: IS THE PLUGIN/MARKETPLACE IMPORT ACTUALLY WIRED IN (NOT DEAD CODE)?
+================================================================================
+
+grep -n -i "plugin\|marketplace" src/core/import.ts (key lines):
+  430  export interface PluginStateReport { linked, installed, marketplaces, newPlugins, newMarketplaces }
+  454  export function importPluginState(ws, claudeHome, opts, problems): PluginStateReport | null { ... }
+  604  // --- 1.5 Claude plugin + marketplace state (state files ARE the plugins) ---
+  605  const claude = detected.find((d) => d.target.id === "claude");
+  606  if (claude) {
+  607    report.plugins = importPluginState(ws, claude.target.home, opts, report.problems);
+  608  }
+
+Confirmed by direct read of src/core/import.ts:604-608 inside runImport(): the
+function is called unconditionally whenever a "claude" target is detected —
+not gated behind a flag, not orphaned/unused. src/commands/import.ts:31-47
+prints report.plugins in the CLI's normal output path (the "plugins — N
+installed, M marketplaces" block), so it is wired end to end from engine to
+CLI report, not just internal state.
+
+================================================================================
+3. CONTROLLED FIXTURE: RED -> GREEN REPRODUCTION (independent of repo's own test)
+================================================================================
+
+Built a temp fake agent home and temp osprey workspace (paths under this
+session's scratchpad, NOT the repo, NOT the real ~/.claude):
+
+  fake-home/.claude/plugins/installed_plugins.json:
+    { "version": 2, "plugins": {
+        "zenverify-widget@zenverify-market": [{ "scope": "user", "version": "9.9.9" }] } }
+  fake-home/.claude/plugins/known_marketplaces.json:
+    { "zenverify-market": { "source": { "source": "github",
+        "repo": "verifier-check/zenverify-market" } } }
+
+  fake-ws/osprey.json: standard config (assetsDir=assets, registryFile=registry/active.json,
+    mcpSource=assets/mcp/mcp.json, targets.claude.enabled=true)
+
+These plugin/marketplace names ("zenverify-widget@zenverify-market",
+"zenverify-market") were invented by the verifier and do NOT appear anywhere
+in the repo's own tests/import.test.ts fixtures (which use
+"superpowers@obra" / "context-mode@context-mode" / "obra" /
+"context-mode") — this rules out accidentally re-running the author's test
+and calling it independent proof.
+
+--- BEFORE (fresh fixture, no prior osprey run) ---
+$ ls fake-ws/assets/plugins
+ls: .../fake-ws/assets/plugins: No such file or directory
+
+--- Real 'osprey' binary, dry-run: HOME=<fake-home> cwd=<fake-ws> osprey import ---
+plugins — 1 installed, 1 marketplaces — 1 plugins + 1 marketplaces new to workspace
+  + marketplace zenverify-market
+  + plugin zenverify-widget@zenverify-market
+dry-run — re-run with --apply to import
+
+$ ls fake-ws/assets/plugins   (after dry-run)
+ls: .../fake-ws/assets/plugins: No such file or directory
+  -> confirms dry-run truly writes nothing to disk.
+
+--- Real 'osprey' binary, apply: HOME=<fake-home> cwd=<fake-ws> osprey import --apply ---
+plugins — 1 installed, 1 marketplaces — 1 plugins + 1 marketplaces new to workspace
+  + marketplace zenverify-market
+  + plugin zenverify-widget@zenverify-market
+✓ imported — run `osprey sync --apply` to point every agent at the workspace
+
+--- AFTER: contents of fake-ws/assets/plugins/installed_plugins.json ---
+{
+  "version": 2,
+  "plugins": {
+    "zenverify-widget@zenverify-market": [
+      { "scope": "user", "version": "9.9.9" }
+    ]
+  }
+}
+
+--- AFTER: contents of fake-ws/assets/plugins/known_marketplaces.json ---
+{
+  "zenverify-market": {
+    "source": { "source": "github", "repo": "verifier-check/zenverify-market" }
+  }
+}
+
+Confirmed: the exact plugin key "zenverify-widget@zenverify-market" and the
+exact marketplace key "zenverify-market" (with the specific repo string
+"verifier-check/zenverify-market" set in the fixture) round-tripped through
+the real global `osprey` binary end to end: BEFORE = no assets/plugins dir
+in the workspace at all; dry-run = reported but zero writes; --apply = both
+JSON files created with the correct, specific keys and values.
+
+This directly refutes the original symptom "it just does a dry run and
+never brings in plugins and plugin marketplaces" — a dry run alone leaves
+no plugins dir (verified above), and --apply demonstrably writes it with
+correct content, driven through the actual installed CLI, not a mocked path.
+
+================================================================================
+4. FULL TEST SUITE
+================================================================================
+
+$ npm test
+> osprey-cli@0.1.0 test
+> vitest run
+
+ RUN  v3.2.6 /Users/jerry/MEGA/Projects/Agentic/osprey
+
+ ✓ tests/mcp.test.ts (14 tests) 7ms
+ ✓ tests/sync.test.ts (18 tests) 83ms
+ ✓ tests/import.test.ts (15 tests) 97ms
+
+ Test Files  3 passed (3)
+      Tests  47 passed (47)
+   Start at  17:12:29
+   Duration  336ms
+
+================================================================================
+NOTES / OBSERVED SIDE STATE (not part of this feature, flagged for awareness)
+================================================================================
+
+- At verification time, `git status` in this repo showed uncommitted
+  modifications under assets/plugins/ (installed_plugins.json,
+  known_marketplaces.json modified; several plugin symlinks deleted:
+  customer-support, design, engineering, finance, product-management,
+  productivity, security-compliance, superpowers). This appears to be the
+  author's own live dogfood state (assets/ in this repo mirrors a real
+  ~/.claude tree) and is unrelated to the fixture-based verification above,
+  which used an isolated temp home/workspace and touched none of the
+  repo's own files. Flagged only for the record; not evaluated further as
+  it is out of scope for this verification and no source/test/config files
+  were modified by this verifier.

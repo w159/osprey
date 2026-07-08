@@ -1,0 +1,206 @@
+Independent adversarial verification — orphan render prune + per-home state keying
+Verifier: atlas:verifier (fresh context, self-derived fixtures, no reuse of author's test file)
+Date: 2026-07-07
+Repo: /Users/jerry/MEGA/Projects/Agentic/osprey
+Changed files under test: src/core/render.ts, src/core/state.ts, src/core/sync.ts, tests/sync.test.ts
+
+================================================================
+1. BUILD / TEST (author's own gate)
+================================================================
+$ npm run build
+> osprey-cli@0.1.0 build
+> tsc -p tsconfig.json
+(exit 0, no output — clean compile)
+
+$ npm test
+> osprey-cli@0.1.0 test
+> vitest run
+
+ RUN  v3.2.6 /Users/jerry/MEGA/Projects/Agentic/osprey
+
+ ✓ tests/mcp.test.ts (14 tests) 8ms
+ ✓ tests/import.test.ts (15 tests) 97ms
+ ✓ tests/sync.test.ts (22 tests) 102ms
+
+ Test Files  3 passed (3)
+      Tests  51 passed (51)
+
+Confirms the author's claim of "51 tests passed" verbatim, and 0 build errors.
+This alone is NOT sufficient evidence (it's the author's own test file) — see
+independent fixtures below.
+
+================================================================
+2. INDEPENDENT SCRIPT (not the author's test file)
+================================================================
+Written fresh, from scratch, against src/core/sync.ts, src/core/workspace.ts,
+src/core/render.ts directly via tsx (no vitest, no reuse of tests/sync.test.ts
+fixtures or assertions). Full source retained at:
+  /private/tmp/claude-501/-Users-jerry-MEGA-Projects-Agentic-osprey/c2c2831a-73a4-427c-a91d-d4b9a682f834/scratchpad/verify.ts
+
+Run:
+$ npx tsx verify.ts
+
+--- TEST 1: codex-toml orphan prune ---
+Fixture: fixture .codex/agents/ pre-populated with the exact 9 orphan
+filenames from the reported symptom (orc-completeness-critic, orc-db-prober,
+orc-docs-auditor, orc-docs-curator, orc-explorer, orc-implementer,
+orc-planner, orc-ui-runtime-tester, orc-verifier), each written as a
+plausible OLD osprey codex-toml render (name/description/model_reasoning_effort/
+sandbox_mode/developer_instructions), NONE tracked in state.json (simulates
+the exact bug: renders written by a version before `home` existed / whose
+state entries were lost). Plus one genuine non-osprey file
+(my-hand-written.toml, title/body TOML shape, no sandbox_mode field).
+
+BEFORE (10 files):
+['my-hand-written.toml','orc-completeness-critic.toml','orc-db-prober.toml',
+ 'orc-docs-auditor.toml','orc-docs-curator.toml','orc-explorer.toml',
+ 'orc-implementer.toml','orc-planner.toml','orc-ui-runtime-tester.toml',
+ 'orc-verifier.toml']
+
+syncTarget(ws, reg, "codex", { apply: true, homeOverride: home }) with
+registry.agents = [{id:"reviewer", ...}]
+
+AFTER (2 files): ['my-hand-written.toml', 'reviewer.toml']
+
+UNLINK ACTIONS: all 9 orphan paths, e.g.
+  .../t1-home/.codex/agents/orc-completeness-critic.toml
+  .../t1-home/.codex/agents/orc-explorer.toml
+  ... (9 total)
+
+RESULT: PASS (all 5 independent assertions)
+  - all 9 orphans removed
+  - user file (non-osprey-shape) preserved
+  - user file content unchanged ("my custom prompt" string intact)
+  - active agent reviewer.toml present
+  - final dir contents exactly {reviewer.toml, my-hand-written.toml}
+
+--- TEST 2: copilot-agent-md orphan prune ---
+Fixture: .copilot/agents/ with one untracked orphan (orc-explorer.agent.md,
+minimal name/description frontmatter) and one genuine user file carrying an
+EXTRA frontmatter key (author: jerry) that the renderer never emits.
+
+BEFORE: ['my-real-copilot-agent.agent.md', 'orc-explorer.agent.md']
+AFTER:  ['my-real-copilot-agent.agent.md', 'reviewer.agent.md']
+UNLINK ACTIONS: [.../t2-home/.copilot/agents/orc-explorer.agent.md]
+
+RESULT: PASS
+  - orphan removed
+  - user file with extra frontmatter key preserved
+  - active agent reviewer.agent.md present
+
+--- TEST 3: two-home no-clobber ---
+Same workspace root synced against homeA (registry has "reviewer" active),
+then homeB (registry.agents = [] — simulating a second, differently-scoped
+sync, e.g. a verification sandbox run against the same workspace root), then
+homeA re-synced unchanged.
+
+  syncTarget(ws, reg,      "codex", {apply:true, homeOverride: homeA}) -> homeA/.codex/agents/reviewer.toml written
+  syncTarget(ws, emptyReg, "codex", {apply:true, homeOverride: homeB}) -> homeB gets nothing
+  syncTarget(ws, reg,      "codex", {apply:true, homeOverride: homeA}) -> re-sync, unchanged
+
+RESULT: PASS (7 independent assertions)
+  - homeA got reviewer.toml
+  - homeB sync wrote nothing to homeB (empty registry there)
+  - homeB sync produced ZERO unlink actions (this is the exact regression
+    class: pre-fix, a home-blind dedup key would have caused this second
+    sync's "desired set" (empty) to be compared against homeA's stale
+    deployment record, since both target=codex, cls=agents, mode=render, and
+    prune it out from under homeA)
+  - homeA's reviewer.toml SURVIVED the homeB sync, byte-content unchanged
+  - re-syncing homeA with the same registry is a pure no-op (no unlink)
+  - homeA's file still present after the re-sync
+  - state.json's deployment records are correctly keyed with the FULL
+    target.home path (.../t3-homeA/.codex), confirming `home` is populated
+    per-deployment and distinguishes homeA from homeB
+
+================================================================
+3. RESIDUAL RISK PROBE — copilot-agent-md ownership signature
+================================================================
+Quoted ownership check (src/core/render.ts:124-144):
+
+  export function looksLikeOspreyRender(content: string, format: AgentFormat): boolean {
+      switch (format) {
+          case "codex-toml":
+              return (
+                  /^name = "/m.test(content) &&
+                  content.includes('sandbox_mode = "workspace-write"') &&
+                  content.includes('developer_instructions = """')
+              );
+          case "copilot-agent-md": {
+              const { frontmatter } = parseAgentMd(content);
+              const keys = Object.keys(frontmatter);
+              return (
+                  keys.includes("name") &&
+                  keys.includes("description") &&
+                  keys.every((k) => k === "name" || k === "description" || k === "tools")
+              );
+          }
+          case "claude-md":
+              return false; // claude-md agents are symlinked, never rendered/pruned this way
+      }
+  }
+
+Probe: constructed a fixture .copilot/agents/my-side-project-bot.agent.md,
+described in-fixture as "a bot I wrote myself, never used osprey" —
+frontmatter contains ONLY name + description (no author, no other marker),
+which is a completely ordinary way a human writes minimal Copilot agent
+frontmatter. This id is not in the active registry and the file has no
+state.json record (as if hand-authored, or authored before ever running
+osprey).
+
+  looksLikeOspreyRender(handAuthoredContent, "copilot-agent-md") => true
+  syncTarget(ws, reg, "copilot", {apply:true, homeOverride: home})
+  fs.existsSync(handAuthored) after sync => false
+
+RESULT: the hand-authored file WAS DELETED.
+
+VERDICT ON RISK: REAL, not hypothetical, and MORE SEVERE than the
+implementer's own writeup implies. The implementer's code comment says the
+copilot check is "weaker evidence" because a hand-written agent "using only
+those keys would be (mis)classified as ours too" — this probe confirms that
+in the simplest, most common case (a two-field frontmatter: name +
+description, arguably the minimum viable Copilot custom agent) the file is
+unlinked with no warning, no dry-run gate bypass, no backup. Any Copilot user
+who runs osprey sync --apply in a home directory containing even one
+minimal-frontmatter hand-written agent not currently in osprey's active
+registry will silently lose that file. The mitigating factors are: (a) this
+only fires on the "rendered agents" outDir (~/.copilot/agents), so unrelated
+files are safe, and (b) `sync` without `--apply` would list the unlink as a
+plan action first, so a cautious user reviewing dry-run output first would
+see it — but nothing in the code forces that review step.
+
+================================================================
+4. REAL HOME DIRECTORIES — untouched confirmation
+================================================================
+Before this verification session, baseline mtimes on real homes (unrelated
+to this task, pre-existing):
+  ~/.codex     newest entries dated May 15 / Jul 7 16:37 (unrelated prior activity)
+  ~/.copilot   newest entries dated Jun 24 / Jul 7 16:37 (unrelated prior activity)
+
+$ find ~/.codex ~/.copilot -newermt '10 minutes ago' 2>/dev/null
+(no output — zero files modified in real homes during this verification run)
+
+Every syncTarget() call made during this verification, in both the author's
+test suite and this independently-written script, passed an explicit
+homeOverride pointing at a tmpdir under $TMPDIR (os.tmpdir()) — never the
+default os.homedir()-derived path. Confirmed by grep of the invoking script:
+every syncTarget(...) call includes `homeOverride:`.
+
+================================================================
+VERDICT
+================================================================
+CONFIRMED (with one documented, real, non-blocking residual risk):
+  1. Orphan rendered agents ARE pruned on `sync --apply`, for both
+     codex-toml and copilot-agent-md formats, even when they have no
+     state.json tracking record at all (the exact reported symptom) — while
+     genuine non-osprey user files in the same directory are left alone,
+     verified with fixtures that deliberately did NOT match the author's own
+     test file.
+  2. Deployment state IS now keyed per-home (`Deployment.home`), and syncing
+     the same workspace root against two different homes in sequence does
+     not clobber or cross-prune the other home's tracked/desired files.
+  3. The copilot-agent-md ownership signature is exactly as weak as the
+     implementer's own code comment admits — verified empirically, not just
+     read as a comment: a plain hand-authored name+description agent gets
+     deleted. This is a real, reproducible gap, but it is the one the
+     implementer explicitly disclosed rather than an undisclosed defect.
