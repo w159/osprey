@@ -160,3 +160,36 @@ describe("guard shell script", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
+
+import { installClaudeGuardHook, claudeGuardWired } from "../src/core/guard.js";
+
+describe("installClaudeGuardHook", () => {
+  it("adds a PreToolUse entry, preserves existing hooks, and is idempotent", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "osprey-hook-"));
+    const home = path.join(tmp, "home");
+    const settingsPath = path.join(home, ".claude", "settings.json");
+    fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+    // pre-existing unrelated hook the user owns
+    fs.writeFileSync(
+      settingsPath,
+      JSON.stringify({
+        hooks: { PostToolUse: [{ matcher: "*", hooks: [{ type: "command", command: "echo hi" }] }] },
+      }),
+    );
+
+    const res = installClaudeGuardHook({ apply: true, homeOverride: home });
+    expect(res.changed).toBe(true);
+    expect(res.wired).toBe(true);
+
+    const after = JSON.parse(fs.readFileSync(settingsPath, "utf-8"));
+    // user's PostToolUse survives
+    expect(after.hooks.PostToolUse[0].hooks[0].command).toBe("echo hi");
+    // guard PreToolUse present
+    expect(claudeGuardWired(after, path.join(home, ".osprey", "guard.sh"))).toBe(true);
+
+    // second run makes no change
+    const again = installClaudeGuardHook({ apply: true, homeOverride: home });
+    expect(again.changed).toBe(false);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+});

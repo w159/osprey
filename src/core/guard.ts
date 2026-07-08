@@ -108,3 +108,53 @@ export function writeGuardScript(homeOverride?: string): string {
   }
   return p;
 }
+
+export const GUARD_MATCHER = "Edit|Write|MultiEdit|NotebookEdit";
+
+interface HookCommand { type: string; command: string; timeout?: number }
+interface HookEntry { matcher?: string; hooks: HookCommand[] }
+
+/** True if any PreToolUse entry already runs our guard script. */
+export function claudeGuardWired(settings: unknown, scriptPath: string): boolean {
+  const s = settings as { hooks?: { PreToolUse?: HookEntry[] } } | null;
+  const pre = s?.hooks?.PreToolUse ?? [];
+  return pre.some((e) => e.hooks?.some((h) => h.command.includes(scriptPath)));
+}
+
+/**
+ * Merge the guard PreToolUse hook into ~/.claude/settings.json, add-only: the
+ * user's other hooks and settings are preserved, and a second run is a no-op.
+ * settings.json is standard JSON (Claude does not read JSONC here), so it is
+ * parsed with parseJsonc for tolerance but written as JSON.
+ */
+export function installClaudeGuardHook(opts: {
+  apply: boolean;
+  homeOverride?: string;
+}): { settingsPath: string; wired: boolean; changed: boolean } {
+  const claude = getTarget("claude", opts.homeOverride);
+  const settingsPath = path.join(claude.home, "settings.json");
+  const scriptPath = guardScriptPath(opts.homeOverride);
+
+  let settings: any = {};
+  if (fs.existsSync(settingsPath)) {
+    try {
+      settings = parseJsonc(fs.readFileSync(settingsPath, "utf-8")) ?? {};
+    } catch {
+      settings = {};
+    }
+  }
+  const wiredBefore = claudeGuardWired(settings, scriptPath);
+  if (wiredBefore) return { settingsPath, wired: true, changed: false };
+
+  if (opts.apply) {
+    settings.hooks = settings.hooks ?? {};
+    settings.hooks.PreToolUse = settings.hooks.PreToolUse ?? [];
+    (settings.hooks.PreToolUse as HookEntry[]).push({
+      matcher: GUARD_MATCHER,
+      hooks: [{ type: "command", command: `sh ${JSON.stringify(scriptPath)}` }],
+    });
+    fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n", "utf-8");
+  }
+  return { settingsPath, wired: opts.apply, changed: opts.apply };
+}
