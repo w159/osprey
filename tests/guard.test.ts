@@ -95,6 +95,19 @@ describe("managedPrefixes", () => {
     expect(prefixes.some((p) => p.startsWith(ws.root))).toBe(false);
     fs.rmSync(tmp, { recursive: true, force: true });
   });
+
+  it("includes user-configured extraLinks surfaces in the manifest", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "osprey-mp-"));
+    const ws = fakeWs(path.join(tmp, "workspace"));
+    ws.config.targets.claude.extraLinks = [{ home: "my-surface", source: "assets/my-surface" }];
+    fs.mkdirSync(ws.root, { recursive: true });
+    const home = path.join(tmp, "home");
+
+    const prefixes = managedPrefixes(ws, home);
+
+    expect(prefixes).toContain(path.join(home, ".claude", "my-surface"));
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
 });
 
 import { execFileSync } from "node:child_process";

@@ -36,3 +36,10 @@
   manual pass.
 - **`safeToRemove` in `state.ts`** is now unreferenced in `src/`; remove or repurpose
   in a later cleanup.
+- **Bash-based edits are not hard-blocked.** The guard hook matches only
+  Edit/Write/MultiEdit/NotebookEdit. An agent using tee, sed -i, cp, or shell
+  redirection against a managed path is steer-only (via the osprey-driver
+  skill), not hard-blocked.
+- **settings.json is user-editable, including the hook wiring.** An agent can
+  edit ~/.claude/settings.json to remove the guard hook itself. This is
+  intentional: settings.json is left user-editable rather than locked down.

@@ -30,16 +30,26 @@ export function managedPrefixes(ws: Workspace, homeOverride?: string): string[] 
   const prefixes = new Set<string>();
   const enabled = enabledTargets(ws);
   const add = (p: string): void => {
+    if (!p) return;
     const abs = path.resolve(p);
     if (abs === wsRoot || abs.startsWith(wsRoot + path.sep)) return;
     prefixes.add(abs);
+  };
+  // Adds every link's home path under the target's agent-home root, skipping
+  // any link with an empty `home` so it can never resolve to the bare root.
+  const addLinkHomes = (home: string, links: Array<{ home: string }>): void => {
+    for (const link of links) {
+      if (!link.home) continue;
+      add(path.join(home, link.home));
+    }
   };
   for (const id of enabled) {
     const t = getTarget(id as TargetId, homeOverride);
     for (const cls of [...t.classes.selective, ...t.classes.wholesale]) {
       add(path.join(t.home, cls));
     }
-    for (const link of t.defaultLinks) add(path.join(t.home, link.home));
+    addLinkHomes(t.home, t.defaultLinks);
+    addLinkHomes(t.home, ws.config.targets[id]?.extraLinks ?? []);
     for (const fan of t.fileFanout) add(path.join(t.home, fan.homeDir));
     if (t.mcp && t.mcp.file) add(t.mcp.file);
   }
