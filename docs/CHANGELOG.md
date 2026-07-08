@@ -33,6 +33,14 @@ All notable changes to osprey. Newest first. Dates are US Eastern.
     exactly the 76 active agents, 0 orphans; doctor clean.
   - Evidence: `docs/evidence/orphan-prune-verification.txt`.
 
+- **`osprey sync --target` accepts multiple ids and validates them.** It was
+  single-valued, so `--target codex --target copilot` silently synced only the last.
+  Now variadic (`--target codex copilot` syncs both), and an unknown or disabled
+  target id errors with exit 1 instead of being silently ignored. Found via an
+  end-to-end deactivate/prune/reactivate round-trip that also confirmed pruning works
+  across all four managed targets and that repeat syncs are no-ops. `src/cli.ts`,
+  `src/commands/sync.ts`, `README.md`; +5 tests (suite 56 -> 61, green).
+
 ### Added
 - **Plugin + marketplace import** in `osprey import` (`importPluginState` in
   `src/core/import.ts`; report in `src/commands/import.ts`; 2 tests). Add-only union

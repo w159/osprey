@@ -6,6 +6,14 @@
   the 18 `orc-*` orphans cleaned from Codex/Copilot on this machine, doctor clean.
 - `docs/` SSOT allowlisted in `.gitignore`.
 
+## Pending decision (uncommitted working tree)
+- `assets/plugins/` carries uncommitted changes NOT part of the sync fix: 8 swept
+  dangling-symlink dirs deleted (the sweep investigation recommends accepting these,
+  do not restore) and `installed_plugins.json` / `known_marketplaces.json` updated by
+  an earlier `osprey import --apply`. Left uncommitted pending your call: commit as a
+  separate `chore` (accept deletions + record plugin state) or discard. Best paired
+  with the plugins `.gitignore` tightening below.
+
 ## Follow-ups (not yet done)
 - **Plugins `.gitignore` tightening.** Per the sweep investigation, allowlist only
   `assets/plugins/{installed_plugins,known_marketplaces,config}.json` instead of the
