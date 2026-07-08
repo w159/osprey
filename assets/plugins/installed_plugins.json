@@ -27,7 +27,7 @@
         "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/context7/unknown",
         "version": "unknown",
         "installedAt": "2026-06-03T11:39:53.562Z",
-        "lastUpdated": "2026-07-08T02:43:52.756Z"
+        "lastUpdated": "2026-07-08T17:57:52.704Z"
       }
     ],
     "pyright-lsp@claude-plugins-official": [
@@ -83,7 +83,7 @@
         "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/plugin-dev/unknown",
         "version": "unknown",
         "installedAt": "2026-06-10T12:36:26.075Z",
-        "lastUpdated": "2026-07-08T02:43:52.757Z"
+        "lastUpdated": "2026-07-08T17:57:52.705Z"
       }
     ],
     "mcp-server-dev@claude-plugins-official": [
@@ -92,7 +92,7 @@
         "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/mcp-server-dev/unknown",
         "version": "unknown",
         "installedAt": "2026-06-16T15:57:09.988Z",
-        "lastUpdated": "2026-07-08T02:43:52.757Z"
+        "lastUpdated": "2026-07-08T17:57:52.705Z"
       }
     ],
     "swift-lsp@claude-plugins-official": [
@@ -110,7 +110,7 @@
         "installPath": "/Users/jerry/.claude/plugins/cache/claude-plugins-official/asana/unknown",
         "version": "unknown",
         "installedAt": "2026-06-17T03:36:10.089Z",
-        "lastUpdated": "2026-07-08T02:43:52.757Z"
+        "lastUpdated": "2026-07-08T17:57:52.705Z"
       }
     ],
     "atlas@tech-tools": [
@@ -119,7 +119,7 @@
         "installPath": "/Users/jerry/.claude/plugins/cache/tech-tools/atlas/3.0.2",
         "version": "3.0.2",
         "installedAt": "2026-06-17T07:57:02.310Z",
-        "lastUpdated": "2026-07-07T23:40:24.000Z",
+        "lastUpdated": "2026-07-08T17:23:04.661Z",
         "gitCommitSha": "d9bfaeb7238184c45b0dbd6e38df36641c916b07"
       }
     ],
@@ -146,11 +146,11 @@
     "compound-engineering@compound-engineering-plugin": [
       {
         "scope": "user",
-        "installPath": "/Users/jerry/.claude/plugins/cache/compound-engineering-plugin/compound-engineering/3.18.0",
-        "version": "3.18.0",
+        "installPath": "/Users/jerry/.claude/plugins/cache/compound-engineering-plugin/compound-engineering/3.19.0",
+        "version": "3.19.0",
         "installedAt": "2026-07-02T22:17:25.823Z",
-        "lastUpdated": "2026-07-06T09:32:58.616Z",
-        "gitCommitSha": "1287b0985ce6a6a2a0b35e2302df5658b171cc6d"
+        "lastUpdated": "2026-07-08T14:53:59.227Z",
+        "gitCommitSha": "1756c0b9f3cf94493f287ea29ae766ad668fb7cf"
       }
     ],
     "it-operations@tech-tools": [

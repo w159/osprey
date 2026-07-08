@@ -5,7 +5,7 @@
       "repo": "anthropics/claude-code"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/claude-code-plugins",
-    "lastUpdated": "2026-07-07T22:48:35.978Z",
+    "lastUpdated": "2026-07-08T17:35:59.376Z",
     "autoUpdate": true
   },
   "claude-plugins-official": {
@@ -22,7 +22,7 @@
       "repo": "mksglu/claude-context-mode"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/context-mode",
-    "lastUpdated": "2026-07-08T01:28:22.857Z",
+    "lastUpdated": "2026-07-08T17:36:00.744Z",
     "autoUpdate": true
   },
   "impeccable": {
@@ -40,7 +40,7 @@
       "repo": "thedotmack/claude-mem"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/thedotmack",
-    "lastUpdated": "2026-07-08T02:43:55.860Z",
+    "lastUpdated": "2026-07-08T17:23:05.714Z",
     "autoUpdate": true
   },
   "ui-ux-pro-max-skill": {
@@ -49,7 +49,7 @@
       "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/ui-ux-pro-max-skill",
-    "lastUpdated": "2026-07-07T22:59:31.149Z",
+    "lastUpdated": "2026-07-08T17:57:52.586Z",
     "autoUpdate": true
   },
   "understand-anything": {
@@ -58,7 +58,7 @@
       "repo": "Lum1104/Understand-Anything"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/understand-anything",
-    "lastUpdated": "2026-07-08T01:19:00.654Z",
+    "lastUpdated": "2026-07-08T17:17:08.996Z",
     "autoUpdate": true
   },
   "tech-tools": {
@@ -67,7 +67,7 @@
       "url": "https://github.com/w159/tech-tools.git"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/tech-tools",
-    "lastUpdated": "2026-07-07T20:36:29.117Z",
+    "lastUpdated": "2026-07-08T15:59:50.427Z",
     "autoUpdate": true
   },
   "supermemory-plugins": {
@@ -76,7 +76,7 @@
       "repo": "supermemoryai/claude-supermemory"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/supermemory-plugins",
-    "lastUpdated": "2026-07-08T01:19:01.873Z",
+    "lastUpdated": "2026-07-08T17:57:53.792Z",
     "autoUpdate": true
   },
   "compound-engineering-plugin": {
@@ -85,7 +85,7 @@
       "repo": "w159/compound-engineering-plugin"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/compound-engineering-plugin",
-    "lastUpdated": "2026-07-08T01:16:41.346Z",
+    "lastUpdated": "2026-07-08T17:23:04.438Z",
     "autoUpdate": true
   }
 }
