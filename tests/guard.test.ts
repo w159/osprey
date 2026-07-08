@@ -74,3 +74,25 @@ describe("installShim", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
+
+import { managedPrefixes } from "../src/core/guard.js";
+
+describe("managedPrefixes", () => {
+  it("lists agent-home surfaces but never the workspace or home root", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "osprey-mp-"));
+    const ws = fakeWs(path.join(tmp, "workspace"));
+    fs.mkdirSync(ws.root, { recursive: true });
+    const home = path.join(tmp, "home");
+
+    const prefixes = managedPrefixes(ws, home);
+
+    // claude skills dir and CLAUDE.md are managed
+    expect(prefixes).toContain(path.join(home, ".claude", "skills"));
+    expect(prefixes).toContain(path.join(home, ".claude", "CLAUDE.md"));
+    // the agent-home root itself is NOT a prefix (would block settings.json)
+    expect(prefixes).not.toContain(path.join(home, ".claude"));
+    // the workspace is never blocked
+    expect(prefixes.some((p) => p.startsWith(ws.root))).toBe(false);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+});
