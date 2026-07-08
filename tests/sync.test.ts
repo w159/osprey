@@ -682,3 +682,25 @@ describe("sync deploys guardrails", () => {
     expect(fs.existsSync(path.join(runtimeHome, ".claude", "settings.json"))).toBe(true);
   });
 });
+
+describe("doctor guard section", () => {
+  it("flags missing guardrails and passes after installGuards", () => {
+    const { ws, reg } = makeWorkspace();
+    const rh = path.join(tmp, "doc-home");
+
+    // before install: manifest + guard script missing
+    let problems = runDoctor(ws, reg, rh);
+    expect(problems.some((p) => p.code === "guard_manifest_missing")).toBe(true);
+    expect(problems.some((p) => p.code === "guard_script_missing")).toBe(true);
+
+    // install then re-check
+    installGuards(ws, { apply: true, homeOverride: rh });
+    problems = runDoctor(ws, reg, rh);
+    expect(problems.some((p) => p.code === "guard_manifest_missing")).toBe(false);
+    expect(problems.some((p) => p.code === "guard_script_missing")).toBe(false);
+    // claude is labeled enforced
+    expect(
+      problems.some((p) => p.code === "guard_enforcement" && p.detail.includes("claude")),
+    ).toBe(true);
+  });
+});
