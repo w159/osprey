@@ -5,7 +5,7 @@
       "repo": "anthropics/claude-code"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/claude-code-plugins",
-    "lastUpdated": "2026-07-08T17:35:59.376Z",
+    "lastUpdated": "2026-07-08T18:16:26.864Z",
     "autoUpdate": true
   },
   "claude-plugins-official": {
@@ -49,7 +49,7 @@
       "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/ui-ux-pro-max-skill",
-    "lastUpdated": "2026-07-08T17:57:52.586Z",
+    "lastUpdated": "2026-07-08T18:16:28.220Z",
     "autoUpdate": true
   },
   "understand-anything": {
@@ -58,7 +58,7 @@
       "repo": "Lum1104/Understand-Anything"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/understand-anything",
-    "lastUpdated": "2026-07-08T17:17:08.996Z",
+    "lastUpdated": "2026-07-08T18:40:27.837Z",
     "autoUpdate": true
   },
   "tech-tools": {
@@ -85,7 +85,7 @@
       "repo": "w159/compound-engineering-plugin"
     },
     "installLocation": "/Users/jerry/.claude/plugins/marketplaces/compound-engineering-plugin",
-    "lastUpdated": "2026-07-08T17:23:04.438Z",
+    "lastUpdated": "2026-07-08T18:40:29.019Z",
     "autoUpdate": true
   }
 }
