@@ -158,3 +158,32 @@ export function installClaudeGuardHook(opts: {
   }
   return { settingsPath, wired: opts.apply, changed: opts.apply };
 }
+
+import { installShim, type ShimResult } from "./shim.js";
+
+/** Deploy every guardrail artifact. Called by `osprey sync --apply`. */
+export function installGuards(
+  ws: Workspace,
+  opts: { apply: boolean; homeOverride?: string },
+): {
+  shim: ShimResult;
+  manifestPath: string;
+  guardScriptPathValue: string;
+  claudeHook: { wired: boolean; changed: boolean };
+} {
+  const shim = installShim(ws, opts);
+  const manifestPath = opts.apply
+    ? writeManagedManifest(ws, opts.homeOverride)
+    : managedManifestPath(opts.homeOverride);
+  const guardScriptPathValue = opts.apply
+    ? writeGuardScript(opts.homeOverride)
+    : guardScriptPath(opts.homeOverride);
+  const enabled = enabledTargets(ws).includes("claude");
+  const claudeHook = enabled
+    ? (() => {
+        const r = installClaudeGuardHook(opts);
+        return { wired: r.wired, changed: r.changed };
+      })()
+    : { wired: false, changed: false };
+  return { shim, manifestPath, guardScriptPathValue, claudeHook };
+}

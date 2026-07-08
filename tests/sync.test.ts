@@ -10,6 +10,9 @@ import { parseAgentMd, renderCodexAgent, renderCopilotAgent } from "../src/core/
 import { loadState } from "../src/core/state.js";
 import { validateWorkspace, emptyRegistry, type Workspace } from "../src/core/workspace.js";
 import type { Registry } from "../src/types.js";
+import { installGuards } from "../src/core/guard.js";
+import { managedManifestPath, guardScriptPath, homePointerPath } from "../src/core/runtime.js";
+import { shimPath } from "../src/core/shim.js";
 
 let tmp: string;
 beforeEach(() => {
@@ -647,5 +650,22 @@ describe("agent renderers", () => {
   it("copilot agent gets title-cased display name", () => {
     const out = renderCopilotAgent({ id: "code-reviewer", source: "x" }, parseAgentMd("---\ndescription: d\n---\nb"));
     expect(out).toContain("name: Code Reviewer");
+  });
+});
+
+describe("sync deploys guardrails", () => {
+  it("writes shim, pointer, manifest, guard script and wires Claude on apply", () => {
+    const { ws, home } = makeWorkspace();
+    const runtimeHome = path.join(tmp, "runtime-home");
+
+    const res = installGuards(ws, { apply: true, homeOverride: runtimeHome });
+
+    expect(fs.existsSync(shimPath(ws, runtimeHome))).toBe(true);
+    expect(fs.readFileSync(homePointerPath(runtimeHome), "utf-8").trim()).toBe(ws.root);
+    const manifest = fs.readFileSync(managedManifestPath(runtimeHome), "utf-8");
+    expect(manifest).toContain(path.join(runtimeHome, ".claude", "skills"));
+    expect(fs.existsSync(guardScriptPath(runtimeHome))).toBe(true);
+    expect(res.claudeHook.wired).toBe(true);
+    expect(fs.existsSync(path.join(runtimeHome, ".claude", "settings.json"))).toBe(true);
   });
 });
