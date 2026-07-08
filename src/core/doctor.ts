@@ -136,14 +136,14 @@ export function runDoctor(ws: Workspace, reg: Registry, homeOverride?: string): 
       severity: "warning",
       code: "guard_shim_missing",
       path: sp,
-      detail: "osprey launcher shim not installed — run `osprey shim` or `osprey sync --apply`",
+      detail: "osprey launcher shim not installed - run `osprey shim` or `osprey sync --apply`",
     });
   } else if (!isOnPath(shimDir(ws, homeOverride))) {
     problems.push({
       severity: "warning",
       code: "guard_shim_not_on_path",
       path: shimDir(ws, homeOverride),
-      detail: "shim dir is not on PATH — `osprey` will not resolve; add it to PATH",
+      detail: "shim dir is not on PATH - `osprey` will not resolve; add it to PATH",
     });
   }
   const manifest = managedManifestPath(homeOverride);
@@ -152,7 +152,7 @@ export function runDoctor(ws: Workspace, reg: Registry, homeOverride?: string): 
       severity: "warning",
       code: "guard_manifest_missing",
       path: manifest,
-      detail: "managed-paths manifest missing — run `osprey sync --apply` to generate it",
+      detail: "managed-paths manifest missing - run `osprey sync --apply` to generate it",
     });
   }
   const gs = guardScriptPath(homeOverride);
@@ -161,7 +161,7 @@ export function runDoctor(ws: Workspace, reg: Registry, homeOverride?: string): 
       severity: "warning",
       code: "guard_script_missing",
       path: gs,
-      detail: "guard hook script missing — run `osprey sync --apply`",
+      detail: "guard hook script missing - run `osprey sync --apply`",
     });
   }
   for (const targetId of enabledTargets(ws)) {
@@ -180,7 +180,7 @@ export function runDoctor(ws: Workspace, reg: Registry, homeOverride?: string): 
           severity: "warning",
           code: "guard_hook_unwired",
           path: settingsPath,
-          detail: "Claude PreToolUse guard hook not wired — run `osprey sync --apply`",
+          detail: "Claude PreToolUse guard hook not wired - run `osprey sync --apply`",
         });
       }
       problems.push({
