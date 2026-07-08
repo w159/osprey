@@ -655,7 +655,7 @@ describe("agent renderers", () => {
 
 describe("sync deploys guardrails", () => {
   it("writes shim, pointer, manifest, guard script and wires Claude on apply", () => {
-    const { ws, home } = makeWorkspace();
+    const { ws } = makeWorkspace();
     const runtimeHome = path.join(tmp, "runtime-home");
 
     const res = installGuards(ws, { apply: true, homeOverride: runtimeHome });
@@ -666,6 +666,19 @@ describe("sync deploys guardrails", () => {
     expect(manifest).toContain(path.join(runtimeHome, ".claude", "skills"));
     expect(fs.existsSync(guardScriptPath(runtimeHome))).toBe(true);
     expect(res.claudeHook.wired).toBe(true);
+    expect(fs.existsSync(path.join(runtimeHome, ".claude", "settings.json"))).toBe(true);
+  });
+
+  it("deploys guardrails end-to-end through syncCommand on a full, unscoped apply", () => {
+    const { ws } = makeWorkspace();
+    const runtimeHome = path.join(tmp, "runtime-home-e2e");
+
+    const code = syncCommand(ws, { apply: true, homeOverride: runtimeHome });
+
+    expect(code).toBe(0);
+    expect(fs.existsSync(shimPath(ws, runtimeHome))).toBe(true);
+    expect(fs.existsSync(managedManifestPath(runtimeHome))).toBe(true);
+    expect(fs.existsSync(guardScriptPath(runtimeHome))).toBe(true);
     expect(fs.existsSync(path.join(runtimeHome, ".claude", "settings.json"))).toBe(true);
   });
 });

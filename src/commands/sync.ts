@@ -94,7 +94,7 @@ export function syncCommand(
 
   // Deploy/refresh guardrails so agents are steered + blocked through osprey.
   // `installGuards` reasons over every target enabled in osprey.json (not just
-  // this run's set), so it only runs on a full, unscoped sync — a `--target`
+  // this run's set), so it only runs on a full, unscoped sync; a `--target`
   // sync is a deliberately narrow operation and must not also wire or touch
   // homes outside the ones it was asked to touch.
   if (opts.apply && !opts.target?.length) {
