@@ -1,11 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { syncSelective, syncWholesale } from "../src/core/links.js";
 import { syncTarget } from "../src/core/sync.js";
+import { syncCommand } from "../src/commands/sync.js";
 import { runDoctor } from "../src/core/doctor.js";
 import { parseAgentMd, renderCodexAgent, renderCopilotAgent } from "../src/core/render.js";
+import { loadState } from "../src/core/state.js";
 import { validateWorkspace, emptyRegistry, type Workspace } from "../src/core/workspace.js";
 import type { Registry } from "../src/types.js";
 
@@ -251,6 +253,22 @@ describe("syncTarget end-to-end (claude, sandbox home)", () => {
     expect(fs.readFileSync(path.join(hooksDir, "user-own.json"), "utf-8")).toBe("{\"version\":1}\n");
   });
 
+  it("copilot gets rendered agent.md agents, prunes when deactivated", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { copilot: { enabled: true, mode: "symlink" } };
+    syncTarget(ws, reg, "copilot", { apply: true, homeOverride: home });
+    const agentMdPath = path.join(home, ".copilot", "agents", "reviewer.agent.md");
+    const agentMd = fs.readFileSync(agentMdPath, "utf-8");
+    // fixture's reviewer.md carries its own frontmatter `name`, so the renderer
+    // passes it through as-is rather than title-casing the registry id
+    expect(agentMd).toContain("name: reviewer");
+    expect(agentMd).toContain("description: reviews code");
+    // deactivate -> prune
+    const plan = syncTarget(ws, { ...reg, agents: [] }, "copilot", { apply: true, homeOverride: home });
+    expect(fs.existsSync(agentMdPath)).toBe(false);
+    expect(plan.actions.some((a) => a.kind === "unlink")).toBe(true);
+  });
+
   it("opencode gets agents, skills, commands, AGENTS.md, and rules via the instructions array", () => {
     const { ws, reg, home } = makeWorkspace();
     ws.config.targets = { opencode: { enabled: true, mode: "symlink" } };
@@ -317,6 +335,283 @@ describe("syncTarget end-to-end (claude, sandbox home)", () => {
     const plan = syncTarget(ws, { ...reg, agents: [] }, "codex", { apply: true, homeOverride: home });
     expect(fs.existsSync(tomlPath)).toBe(false);
     expect(plan.actions.some((a) => a.kind === "unlink")).toBe(true);
+  });
+
+  it("prunes a TRACKED orphan even when its content no longer matches the recorded hash, while an ACTIVE render a user hand-edited is left in place", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { codex: { enabled: true, mode: "symlink" } };
+    fs.writeFileSync(
+      path.join(ws.root, "assets", "agents", "keeper.md"),
+      "---\nname: keeper\ndescription: stays active\n---\nKeep me.\n",
+    );
+    const twoAgents = { ...reg, agents: [...reg.agents, { id: "keeper", source: "agents/keeper.md" }] };
+    syncTarget(ws, twoAgents, "codex", { apply: true, homeOverride: home });
+    const reviewerPath = path.join(home, ".codex", "agents", "reviewer.toml");
+    const keeperPath = path.join(home, ".codex", "agents", "keeper.toml");
+    expect(fs.existsSync(reviewerPath)).toBe(true);
+    expect(fs.existsSync(keeperPath)).toBe(true);
+
+    // Simulate a user hand-editing both rendered files after osprey wrote
+    // them — their content no longer matches the hash state.json recorded.
+    fs.appendFileSync(reviewerPath, "\n# hand edit\n");
+    fs.appendFileSync(keeperPath, "\n# hand edit\n");
+
+    // reviewer is deactivated (becomes an orphan); keeper stays active.
+    const oneAgentActive = { ...twoAgents, agents: [{ id: "keeper", source: "agents/keeper.md" }] };
+    const plan = syncTarget(ws, oneAgentActive, "codex", { apply: true, homeOverride: home });
+
+    // Defect 1: the tracked orphan is pruned despite the hash mismatch — a
+    // stale hash must never be read as "user protection" for a file that
+    // isn't even in the desired set anymore.
+    expect(fs.existsSync(reviewerPath)).toBe(false);
+    expect(plan.actions.some((a) => a.kind === "unlink" && a.target === reviewerPath)).toBe(true);
+
+    // The still-ACTIVE hand-edited render never enters the prune path at all
+    // (it's excluded via `desired.has`) — it is not deleted.
+    expect(fs.existsSync(keeperPath)).toBe(true);
+    expect(plan.actions.some((a) => a.kind === "unlink" && a.target === keeperPath)).toBe(false);
+  });
+
+  it("prunes untracked orphan TOML renders (prior naming scheme) without touching a genuine user file", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { codex: { enabled: true, mode: "symlink" } };
+    const agentsDir = path.join(home, ".codex", "agents");
+    fs.mkdirSync(agentsDir, { recursive: true });
+    // leftovers from a prior naming scheme: never synced by this workspace,
+    // so there is no state.json record for them at all — exactly the real
+    // ~/.codex/agents pollution this fix targets.
+    const orphanA = path.join(agentsDir, "orc-explorer.toml");
+    const orphanB = path.join(agentsDir, "orc-implementer.toml");
+    fs.writeFileSync(
+      orphanA,
+      'name = "orc_explorer"\ndescription = "old"\nmodel_reasoning_effort = "medium"\nsandbox_mode = "workspace-write"\ndeveloper_instructions = """\nold body\n"""\n',
+    );
+    fs.writeFileSync(
+      orphanB,
+      'name = "orc_implementer"\ndescription = "old"\nmodel_reasoning_effort = "medium"\nsandbox_mode = "workspace-write"\ndeveloper_instructions = """\nold body\n"""\n',
+    );
+    // a genuine hand-authored Codex prompt file that happens to share the
+    // .toml extension but not osprey's exact field signature — must survive.
+    const userFile = path.join(agentsDir, "my-own-prompt.toml");
+    fs.writeFileSync(userFile, 'title = "my custom prompt"\nbody = "do the thing"\n');
+
+    const plan = syncTarget(ws, reg, "codex", { apply: true, homeOverride: home });
+
+    expect(fs.existsSync(orphanA)).toBe(false);
+    expect(fs.existsSync(orphanB)).toBe(false);
+    expect(fs.existsSync(userFile)).toBe(true);
+    expect(fs.readFileSync(userFile, "utf-8")).toContain("my custom prompt");
+    expect(fs.existsSync(path.join(agentsDir, "reviewer.toml"))).toBe(true);
+    expect(fs.readdirSync(agentsDir).sort()).toEqual(["my-own-prompt.toml", "reviewer.toml"]);
+    const unlinkTargets = plan.actions.filter((a) => a.kind === "unlink").map((a) => a.target);
+    expect(unlinkTargets).toContain(orphanA);
+    expect(unlinkTargets).toContain(orphanB);
+  });
+
+  it("prunes untracked orphan copilot agent.md renders that carry the osprey marker, without touching a genuine user agent file", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { copilot: { enabled: true, mode: "symlink" } };
+    const agentsDir = path.join(home, ".copilot", "agents");
+    fs.mkdirSync(agentsDir, { recursive: true });
+    // an untracked render carrying osprey's ownership marker — e.g. written
+    // by a prior sync whose state.json record was since lost — is safe to
+    // recognize and prune purely from the marker, no state record needed.
+    const orphan = path.join(agentsDir, "orc-docs-auditor.agent.md");
+    fs.writeFileSync(
+      orphan,
+      "---\nname: Orc Docs Auditor\ndescription: old\n---\n<!-- osprey-managed: do not edit -->\nold body\n",
+    );
+    // a genuine hand-authored Copilot agent carrying an extra frontmatter key
+    // osprey's renderer never emits — must survive regardless (no marker).
+    const userFile = path.join(agentsDir, "my-own-agent.agent.md");
+    fs.writeFileSync(userFile, "---\nname: My Own Agent\ndescription: hand-authored\nauthor: me\n---\nbody\n");
+
+    const plan = syncTarget(ws, reg, "copilot", { apply: true, homeOverride: home });
+
+    expect(fs.existsSync(orphan)).toBe(false);
+    expect(fs.existsSync(userFile)).toBe(true);
+    expect(fs.existsSync(path.join(agentsDir, "reviewer.agent.md"))).toBe(true);
+    expect(fs.readdirSync(agentsDir).sort()).toEqual(["my-own-agent.agent.md", "reviewer.agent.md"]);
+    expect(plan.actions.some((a) => a.kind === "unlink" && a.target === orphan)).toBe(true);
+  });
+
+  it("never prunes a markerless, untracked copilot agent.md even when its frontmatter is a bare name+description (the exact false-positive the old broad heuristic hit)", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { copilot: { enabled: true, mode: "symlink" } };
+    const agentsDir = path.join(home, ".copilot", "agents");
+    fs.mkdirSync(agentsDir, { recursive: true });
+    // The minimum viable hand-written Copilot agent: only name + description,
+    // no osprey marker, no state.json record (never touched by osprey). The
+    // pre-fix key-subset heuristic classified this as an osprey render and
+    // deleted it; requiring the marker must leave it untouched.
+    const handAuthored = path.join(agentsDir, "my-side-project-bot.agent.md");
+    const handAuthoredContent = "---\nname: My Side Project Bot\ndescription: a bot I wrote myself, never used osprey\n---\ndo the thing\n";
+    fs.writeFileSync(handAuthored, handAuthoredContent);
+
+    const plan = syncTarget(ws, reg, "copilot", { apply: true, homeOverride: home });
+
+    expect(fs.existsSync(handAuthored)).toBe(true);
+    expect(fs.readFileSync(handAuthored, "utf-8")).toBe(handAuthoredContent);
+    expect(plan.actions.some((a) => a.kind === "unlink" && a.target === handAuthored)).toBe(false);
+  });
+
+  it("syncing one workspace root against two different homes never clobbers or cross-prunes the other home's tracking", () => {
+    const { ws, reg } = makeWorkspace();
+    ws.config.targets = { codex: { enabled: true, mode: "symlink" } };
+    const homeA = path.join(tmp, "homeA");
+    const homeB = path.join(tmp, "homeB");
+    const tomlA = path.join(homeA, ".codex", "agents", "reviewer.toml");
+    const tomlB = path.join(homeB, ".codex", "agents", "reviewer.toml");
+
+    syncTarget(ws, reg, "codex", { apply: true, homeOverride: homeA });
+    expect(fs.existsSync(tomlA)).toBe(true);
+
+    // same workspace root, a DIFFERENT (empty) active registry, different
+    // home — this is the exact pollution scenario: a verification run
+    // syncing a sandbox home with its own registry snapshot must not disturb
+    // the real home's deployment record or files. With a flat, home-blind
+    // dedup key, recording nothing for "reviewer" here still leaves homeA's
+    // tracked deployment as the only "codex/agents/render" record in state;
+    // the prune step (which pruned-by-target+cls, not by home) would then
+    // see homeA's real, still-desired file as "not desired by this run" and
+    // delete it out from under the real home.
+    const emptyReg: Registry = { ...reg, agents: [] };
+    syncTarget(ws, emptyReg, "codex", { apply: true, homeOverride: homeB });
+    expect(fs.existsSync(tomlB)).toBe(false); // homeB never had any agents active
+    expect(fs.existsSync(tomlA)).toBe(true); // untouched by the homeB sync
+
+    // re-sync homeA with nothing changed: must be a no-op, not a cross-home
+    // prune of its own still-valid, still-desired render.
+    const plan = syncTarget(ws, reg, "codex", { apply: true, homeOverride: homeA });
+    expect(plan.actions.some((a) => a.kind === "unlink")).toBe(false);
+    expect(fs.existsSync(tomlA)).toBe(true);
+  });
+
+  it("a recorded-but-missing deployment (symlinked skill) is re-created on the next sync", () => {
+    const { ws, reg, home } = makeWorkspace();
+    syncTarget(ws, reg, "claude", { apply: true, homeOverride: home });
+    const skillLink = path.join(home, ".claude", "skills", "my-skill");
+    expect(fs.lstatSync(skillLink).isSymbolicLink()).toBe(true);
+
+    // Simulate an external sweep: the symlink osprey wrote is gone, but the
+    // skill is still active in the registry and state.json still carries its
+    // deployment record.
+    fs.rmSync(skillLink);
+    expect(fs.existsSync(skillLink)).toBe(false);
+
+    const plan = syncTarget(ws, reg, "claude", { apply: true, homeOverride: home });
+    expect(fs.lstatSync(skillLink).isSymbolicLink()).toBe(true);
+    expect(plan.actions.some((a) => a.kind === "symlink" && a.target === skillLink)).toBe(true);
+  });
+
+  it("a recorded-but-missing deployment (rendered agent) is re-created on the next sync", () => {
+    const { ws, reg, home } = makeWorkspace();
+    ws.config.targets = { codex: { enabled: true, mode: "symlink" } };
+    syncTarget(ws, reg, "codex", { apply: true, homeOverride: home });
+    const tomlPath = path.join(home, ".codex", "agents", "reviewer.toml");
+    expect(fs.existsSync(tomlPath)).toBe(true);
+
+    fs.rmSync(tomlPath);
+    const plan = syncTarget(ws, reg, "codex", { apply: true, homeOverride: home });
+    expect(fs.existsSync(tomlPath)).toBe(true);
+    expect(plan.actions.some((a) => a.kind === "write" && a.target === tomlPath)).toBe(true);
+  });
+
+  it("a deactivated skill's stale deployment record is garbage-collected once its file is gone, instead of being resurrected or reported missing forever", () => {
+    const { ws, reg, home } = makeWorkspace();
+    syncTarget(ws, reg, "claude", { apply: true, homeOverride: home });
+    const skillLink = path.join(home, ".claude", "skills", "my-skill");
+    expect(fs.lstatSync(skillLink).isSymbolicLink()).toBe(true);
+
+    // Deactivate the skill AND remove its symlink out-of-band before the next
+    // sync — this reproduces the real scenario: the state.json record
+    // predates deactivation, and the file is already gone by the time sync
+    // gets a chance to prune it through the normal (still-present) path.
+    fs.rmSync(skillLink);
+    const deactivated = { ...reg, skills: [] };
+    syncTarget(ws, deactivated, "claude", { apply: true, homeOverride: home });
+
+    const state = loadState(ws.root);
+    expect(state.deployments.some((d) => d.id === "my-skill" && d.target === "claude")).toBe(false);
+    expect(fs.existsSync(skillLink)).toBe(false); // never resurrected — it is not active
+
+    const problems = runDoctor(ws, deactivated, home);
+    expect(problems.some((p) => p.code === "missing_deployment")).toBe(false);
+  });
+});
+
+describe("syncCommand --target filter", () => {
+  function makeMultiTargetWorkspace() {
+    const built = makeWorkspace();
+    built.ws.config.targets = {
+      claude: { enabled: true, mode: "symlink" },
+      codex: { enabled: true, mode: "symlink" },
+      copilot: { enabled: true, mode: "symlink" },
+    };
+    return built;
+  }
+
+  it("with no --target, syncs every enabled target", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const code = syncCommand(ws, { apply: true, homeOverride: home });
+    expect(code).toBe(0);
+    expect(fs.existsSync(path.join(home, ".claude"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".copilot"))).toBe(true);
+  });
+
+  it("a single --target syncs only that target", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const code = syncCommand(ws, { apply: true, target: ["codex"], homeOverride: home });
+    expect(code).toBe(0);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".claude"))).toBe(false);
+    expect(fs.existsSync(path.join(home, ".copilot"))).toBe(false);
+  });
+
+  it("multiple --target ids sync exactly those targets, not just the last one", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const code = syncCommand(ws, {
+      apply: true,
+      target: ["codex", "copilot"],
+      homeOverride: home,
+    });
+    expect(code).toBe(0);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".copilot"))).toBe(true);
+    // claude was never requested — must stay untouched
+    expect(fs.existsSync(path.join(home, ".claude"))).toBe(false);
+  });
+
+  it("an unknown target id is rejected with a clear error instead of being silently dropped", () => {
+    const { ws, home } = makeMultiTargetWorkspace();
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((msg: string) => {
+      errors.push(msg);
+    });
+    const code = syncCommand(ws, {
+      apply: true,
+      target: ["codex", "typo-target"],
+      homeOverride: home,
+    });
+    spy.mockRestore();
+    expect(code).toBe(1);
+    expect(errors.some((m) => m.includes("typo-target"))).toBe(true);
+    // nothing should have been synced when the target set is invalid
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(false);
+  });
+
+  it("a target not enabled in osprey.json is rejected even though it's a known agent id", () => {
+    const { ws, home } = makeWorkspace(); // only claude is enabled here
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((msg: string) => {
+      errors.push(msg);
+    });
+    const code = syncCommand(ws, { apply: true, target: ["codex"], homeOverride: home });
+    spy.mockRestore();
+    expect(code).toBe(1);
+    expect(errors.some((m) => m.includes("codex"))).toBe(true);
+    expect(fs.existsSync(path.join(home, ".codex"))).toBe(false);
   });
 });
 

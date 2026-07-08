@@ -64,3 +64,52 @@ This folder is the single source of truth for local Claude, Codex, and Copilot a
 - `context-mode`: plugins/cache/context-mode/context-mode/1.0.166
 - `superpowers`: plugins/cache/claude-plugins-official/superpowers/5.1.0
 - `claude-mem`: plugins/cache/thedotmack/claude-mem/13.8.0
+
+<!-- lean-ctx -->
+## lean-ctx
+
+Prefer lean-ctx MCP tools over native equivalents for token savings.
+
+For compression you can rely on regardless of your Codex surface (CLI, Desktop, or Cloud) or Codex version, route shell commands through `ctx_shell` (or `/opt/homebrew/bin/lean-ctx -c "<cmd>"`), file reads through `ctx_read`, and code search through `ctx_search`. Hook-driven auto-compression may also be active, but the MCP/CLI tools are the path that works everywhere — otherwise large outputs (builds, `tsc`, tests, logs) can reach the model uncompressed.
+
+Full rules: `/Users/jerry/.codex/LEAN-CTX.md`
+<!-- /lean-ctx -->
+<!-- lean-ctx-rules -->
+<!-- version: 6 -->
+
+CRITICAL: ALWAYS use lean-ctx ctx_* tools instead of native equivalents. This is NOT optional.
+
+MANDATORY MAPPING:
+• Read/cat -> ctx_read(path, mode)
+• Grep -> ctx_search(pattern, path)
+• Shell/bash -> ctx_shell(command)
+• Glob/find -> ctx_glob(pattern)
+• ls/find -> ctx_tree(path, depth)
+
+NEVER use native Read/Grep/Shell/Glob when a ctx_* equivalent exists. SELF-CORRECT: the moment you reach for one, stop and call the ctx_* tool instead.
+
+Tool selection by intent:
+• Orient / understand code (call FIRST) -> ctx_compose
+• Read a file -> ctx_read(path, mode=signatures|map|full); edit after reading -> ctx_patch
+• Exact symbol -> ctx_symbol; pattern -> ctx_search; by meaning -> ctx_semantic_search
+• Files by glob -> ctx_glob; structure -> ctx_tree; callers/impact -> ctx_callgraph
+• Verify after edits -> ctx_shell(test/build); memory -> ctx_session / ctx_knowledge
+Semantic questions -> search tools, not whole-file reads: reading more ≠ understanding more.
+
+Anti-patterns — do NOT:
+• Chain ctx_search -> ctx_read -> ctx_symbol — one ctx_compose replaces all three
+• Use ctx_read(mode=full) for orientation — use mode=signatures
+• Use ctx_callgraph/ctx_graph for const/static/variable refs — they track call
+edges and file deps only; use ctx_search instead
+
+PARALLEL: fire independent tool calls in the SAME turn — ctx_compose bundles multiple lookups into one call.
+
+RECOVER: compression is reversible — read the shown path (no MCP) or ctx_read(raw=true), never re-read line-by-line.
+<!-- lean-ctx-compression -->
+OUTPUT STYLE: concise
+- Bullet points over paragraphs
+- Skip filler words and hedging ("I think", "probably", "it seems")
+- 1-sentence explanations max, then code/action
+- No repeating what the user said
+<!-- /lean-ctx-compression -->
+<!-- /lean-ctx-rules -->
