@@ -6,6 +6,10 @@
   the 18 `orc-*` orphans cleaned from Codex/Copilot on this machine, doctor clean.
 - `docs/` SSOT allowlisted in `.gitignore`.
 
+## Delivered (2026-07-08)
+- osprey self-driving + guardrails: PATH shim, osprey-driver skill, Claude
+  PreToolUse hard-block, doctor guard section.
+
 ## Pending decision (uncommitted working tree)
 - `assets/plugins/` carries uncommitted changes NOT part of the sync fix: 8 swept
   dangling-symlink dirs deleted (the sweep investigation recommends accepting these,
@@ -15,6 +19,9 @@
   with the plugins `.gitignore` tightening below.
 
 ## Follow-ups (not yet done)
+- **Codex/Copilot guard enforcement.** Extend hard-block enforcement to Codex
+  (~/.codex/hooks.json) and Copilot (~/.copilot/hooks/*.json); today they are
+  steer-only.
 - **Plugins `.gitignore` tightening.** Per the sweep investigation, allowlist only
   `assets/plugins/{installed_plugins,known_marketplaces,config}.json` instead of the
   whole subtree, so Claude Code's runtime symlink churn stops causing git noise.

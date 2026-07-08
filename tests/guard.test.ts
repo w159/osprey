@@ -193,3 +193,25 @@ describe("installClaudeGuardHook", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
+
+import { fileURLToPath } from "node:url";
+
+describe("osprey-driver skill asset", () => {
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const skillMd = path.join(repoRoot, "assets", "skills", "osprey-driver", "SKILL.md");
+
+  it("exists with name + description frontmatter", () => {
+    expect(fs.existsSync(skillMd)).toBe(true);
+    const body = fs.readFileSync(skillMd, "utf-8");
+    expect(body.startsWith("---")).toBe(true);
+    expect(/\nname:\s*osprey-driver/.test(body)).toBe(true);
+    expect(/\ndescription:\s*\S/.test(body)).toBe(true);
+  });
+
+  it("is activated in the registry", () => {
+    const reg = JSON.parse(
+      fs.readFileSync(path.join(repoRoot, "registry", "active.json"), "utf-8"),
+    );
+    expect(reg.skills.some((e: { id: string }) => e.id === "osprey-driver")).toBe(true);
+  });
+});
