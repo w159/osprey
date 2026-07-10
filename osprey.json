@@ -17,7 +17,7 @@
       "mode": "symlink"
     },
     "opencode": {
-      "enabled": true,
+      "enabled": false,
       "mode": "symlink"
     },
     "vscode": {

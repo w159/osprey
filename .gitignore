@@ -106,6 +106,10 @@ firebase-adminsdk*.json
 !registry/
 !registry/**
 
+# docs/: single source of truth (CHANGELOG, ROADMAP, architecture, evidence)
+!docs/
+!docs/**
+
 # assets/: the owner's customizations - the point of a private fork
 !assets/
 !assets/AGENTS.md
@@ -163,6 +167,9 @@ firebase-adminsdk*.json
 **/.pytest_cache/
 **/.mypy_cache/
 **/.ruff_cache/
+
+# atlas-engine runtime state under docs/ (regenerated, never source)
+docs/.run/
 
 # osprey local runtime state (regenerated per machine)
 assets/state.db
