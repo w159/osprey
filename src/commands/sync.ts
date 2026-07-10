@@ -8,6 +8,7 @@ import { loadRegistry } from "../core/workspace.js";
 import { syncAll, syncTarget, enabledTargets } from "../core/sync.js";
 import { loadState, saveState } from "../core/state.js";
 import { headCommit, dirtyPaths, isRepo } from "../core/git.js";
+import { installGuards } from "../core/guard.js";
 
 const KIND_COLOR: Record<string, (s: string) => string> = {
   symlink: pc.green,
@@ -90,5 +91,29 @@ export function syncCommand(
     };
     saveState(ws.root, state);
   }
+
+  // Deploy/refresh guardrails so agents are steered + blocked through osprey.
+  // `installGuards` reasons over every target enabled in osprey.json (not just
+  // this run's set), so it only runs on a full, unscoped sync; a `--target`
+  // sync is a deliberately narrow operation and must not also wire or touch
+  // homes outside the ones it was asked to touch.
+  if (opts.apply && !opts.target?.length) {
+    try {
+      const g = installGuards(ws, { apply: true, homeOverride: opts.homeOverride });
+      console.log(
+        pc.dim(
+          `guardrails: shim ${g.shim.wrote ? "installed" : "current"}` +
+            `${g.shim.onPath ? "" : " (not on PATH)"}, manifest refreshed, ` +
+            `claude hook ${g.claudeHook.wired ? "wired" : "skipped"}`,
+        ),
+      );
+      if (!g.shim.onPath) {
+        console.log(pc.yellow(`  add the shim dir to PATH - run \`osprey shim\` for the exact line`));
+      }
+    } catch (err) {
+      console.log(pc.yellow(`guardrails: skipped (${String((err as Error).message ?? err)})`));
+    }
+  }
+
   return plans.some((p) => p.problems.some((x) => x.severity === "error")) ? 1 : 0;
 }

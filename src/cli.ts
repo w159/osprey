@@ -15,6 +15,7 @@ import {
   updateCommand,
 } from "./commands/manage.js";
 import { importCommand } from "./commands/import.js";
+import { shimCommand } from "./commands/shim.js";
 
 function requireWorkspace(): Workspace {
   const root = findWorkspaceRoot(process.cwd());
@@ -106,6 +107,13 @@ program
   .description("pull improvements from the public osprey repo (upstream remote) into your private fork")
   .action(() => {
     process.exitCode = updateCommand(requireWorkspace());
+  });
+
+program
+  .command("shim")
+  .description("(re)install the `osprey` launcher onto PATH and show its status")
+  .action(() => {
+    process.exitCode = shimCommand(requireWorkspace());
   });
 
 // no args -> help with a hint

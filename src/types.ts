@@ -70,6 +70,8 @@ export interface OspreyConfig {
   targets: Partial<Record<TargetId, AgentTargetConfig>>;
   /** "add-only" never overwrites existing MCP entries; "upsert" replaces canonical ids. */
   mcpMerge: "add-only" | "upsert";
+  /** Directory the `osprey` launcher shim is installed into (default ~/.local/bin). */
+  shimDir?: string;
 }
 
 export interface Problem {

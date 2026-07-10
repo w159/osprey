@@ -34,6 +34,11 @@ osprey gives you:
 - **Safety as a default.** Every command is a dry-run until `--apply`. Every
   file osprey replaces gets a timestamped backup beside it. Files you edited by
   hand are never deleted. `osprey doctor` audits the whole setup read-only.
+- **Self-driving with guardrails.** `osprey sync --apply` installs an `osprey`
+  launcher on your PATH, a synced `osprey-driver` skill that teaches any coding
+  agent the osprey workflow, and a Claude PreToolUse hook that blocks direct
+  edits to osprey-managed paths so every machine stays consistent. `osprey
+  doctor` verifies the chain and labels each agent enforced vs steer-only.
 
 ## Install
 

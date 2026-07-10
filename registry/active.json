@@ -907,6 +907,10 @@
       "source": "skills/orchestration"
     },
     {
+      "id": "osprey-driver",
+      "source": "skills/osprey-driver"
+    },
+    {
       "id": "pdftk-server",
       "source": "skills/pdftk-server"
     },

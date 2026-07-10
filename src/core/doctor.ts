@@ -11,6 +11,9 @@ import { validateWorkspace } from "./workspace.js";
 import { getTarget } from "./targets.js";
 import { enabledTargets } from "./sync.js";
 import { loadState } from "./state.js";
+import { managedManifestPath, guardScriptPath } from "./runtime.js";
+import { shimPath, isOnPath, shimDir } from "./shim.js";
+import { claudeGuardWired } from "./guard.js";
 
 function isSymlink(p: string): boolean {
   try {
@@ -122,6 +125,76 @@ export function runDoctor(ws: Workspace, reg: Registry, homeOverride?: string): 
         code: "missing_deployment",
         path: dep.path,
         detail: `state records ${dep.cls}/${dep.id} for ${dep.target} but the file is gone (run osprey sync)`,
+      });
+    }
+  }
+
+  // --- guardrails ---
+  const sp = shimPath(ws, homeOverride);
+  if (!fs.existsSync(sp)) {
+    problems.push({
+      severity: "warning",
+      code: "guard_shim_missing",
+      path: sp,
+      detail: "osprey launcher shim not installed - run `osprey shim` or `osprey sync --apply`",
+    });
+  } else if (!isOnPath(shimDir(ws, homeOverride))) {
+    problems.push({
+      severity: "warning",
+      code: "guard_shim_not_on_path",
+      path: shimDir(ws, homeOverride),
+      detail: "shim dir is not on PATH - `osprey` will not resolve; add it to PATH",
+    });
+  }
+  const manifest = managedManifestPath(homeOverride);
+  if (!fs.existsSync(manifest)) {
+    problems.push({
+      severity: "warning",
+      code: "guard_manifest_missing",
+      path: manifest,
+      detail: "managed-paths manifest missing - run `osprey sync --apply` to generate it",
+    });
+  }
+  const gs = guardScriptPath(homeOverride);
+  if (!fs.existsSync(gs)) {
+    problems.push({
+      severity: "warning",
+      code: "guard_script_missing",
+      path: gs,
+      detail: "guard hook script missing - run `osprey sync --apply`",
+    });
+  }
+  for (const targetId of enabledTargets(ws)) {
+    if (targetId === "claude") {
+      const settingsPath = path.join(getTarget("claude", homeOverride).home, "settings.json");
+      let wired = false;
+      if (fs.existsSync(settingsPath)) {
+        try {
+          wired = claudeGuardWired(parseJsonc(fs.readFileSync(settingsPath, "utf-8")), gs);
+        } catch {
+          wired = false;
+        }
+      }
+      if (!wired) {
+        problems.push({
+          severity: "warning",
+          code: "guard_hook_unwired",
+          path: settingsPath,
+          detail: "Claude PreToolUse guard hook not wired - run `osprey sync --apply`",
+        });
+      }
+      problems.push({
+        severity: "info",
+        code: "guard_enforcement",
+        path: settingsPath,
+        detail: "claude: enforced (PreToolUse guard hook)",
+      });
+    } else {
+      problems.push({
+        severity: "info",
+        code: "guard_enforcement",
+        path: targetId,
+        detail: `${targetId}: steer-only (osprey-driver skill; no hard block)`,
       });
     }
   }

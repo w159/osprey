@@ -10,6 +10,9 @@ import { parseAgentMd, renderCodexAgent, renderCopilotAgent } from "../src/core/
 import { loadState } from "../src/core/state.js";
 import { validateWorkspace, emptyRegistry, type Workspace } from "../src/core/workspace.js";
 import type { Registry } from "../src/types.js";
+import { installGuards } from "../src/core/guard.js";
+import { managedManifestPath, guardScriptPath, homePointerPath } from "../src/core/runtime.js";
+import { shimPath } from "../src/core/shim.js";
 
 let tmp: string;
 beforeEach(() => {
@@ -647,5 +650,57 @@ describe("agent renderers", () => {
   it("copilot agent gets title-cased display name", () => {
     const out = renderCopilotAgent({ id: "code-reviewer", source: "x" }, parseAgentMd("---\ndescription: d\n---\nb"));
     expect(out).toContain("name: Code Reviewer");
+  });
+});
+
+describe("sync deploys guardrails", () => {
+  it("writes shim, pointer, manifest, guard script and wires Claude on apply", () => {
+    const { ws } = makeWorkspace();
+    const runtimeHome = path.join(tmp, "runtime-home");
+
+    const res = installGuards(ws, { apply: true, homeOverride: runtimeHome });
+
+    expect(fs.existsSync(shimPath(ws, runtimeHome))).toBe(true);
+    expect(fs.readFileSync(homePointerPath(runtimeHome), "utf-8").trim()).toBe(ws.root);
+    const manifest = fs.readFileSync(managedManifestPath(runtimeHome), "utf-8");
+    expect(manifest).toContain(path.join(runtimeHome, ".claude", "skills"));
+    expect(fs.existsSync(guardScriptPath(runtimeHome))).toBe(true);
+    expect(res.claudeHook.wired).toBe(true);
+    expect(fs.existsSync(path.join(runtimeHome, ".claude", "settings.json"))).toBe(true);
+  });
+
+  it("deploys guardrails end-to-end through syncCommand on a full, unscoped apply", () => {
+    const { ws } = makeWorkspace();
+    const runtimeHome = path.join(tmp, "runtime-home-e2e");
+
+    const code = syncCommand(ws, { apply: true, homeOverride: runtimeHome });
+
+    expect(code).toBe(0);
+    expect(fs.existsSync(shimPath(ws, runtimeHome))).toBe(true);
+    expect(fs.existsSync(managedManifestPath(runtimeHome))).toBe(true);
+    expect(fs.existsSync(guardScriptPath(runtimeHome))).toBe(true);
+    expect(fs.existsSync(path.join(runtimeHome, ".claude", "settings.json"))).toBe(true);
+  });
+});
+
+describe("doctor guard section", () => {
+  it("flags missing guardrails and passes after installGuards", () => {
+    const { ws, reg } = makeWorkspace();
+    const rh = path.join(tmp, "doc-home");
+
+    // before install: manifest + guard script missing
+    let problems = runDoctor(ws, reg, rh);
+    expect(problems.some((p) => p.code === "guard_manifest_missing")).toBe(true);
+    expect(problems.some((p) => p.code === "guard_script_missing")).toBe(true);
+
+    // install then re-check
+    installGuards(ws, { apply: true, homeOverride: rh });
+    problems = runDoctor(ws, reg, rh);
+    expect(problems.some((p) => p.code === "guard_manifest_missing")).toBe(false);
+    expect(problems.some((p) => p.code === "guard_script_missing")).toBe(false);
+    // claude is labeled enforced
+    expect(
+      problems.some((p) => p.code === "guard_enforcement" && p.detail.includes("claude")),
+    ).toBe(true);
   });
 });
